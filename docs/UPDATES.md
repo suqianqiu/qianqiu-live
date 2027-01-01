@@ -78,3 +78,9 @@
 升级地址仍优先腾讯云香港COS，GitHub保留备用。本版为独立安装包，不替换旧附件。覆盖安装保留设置和自定义列表；下次打开应用时刷新修订号为7的默认列表，清除已审核错误入口及无剩余候选的频道项。旧路由缓存、订阅合并和播放入口均使用同一坏源拒绝规则。
 
 [腾讯云安装包](https://www.dajinsuan.com/tvapp/qianqiu-live/v1.3.11/QianqiuLive-1.3.11.apk) · [GitHub Release](https://github.com/suqianqiu/qianqiu-live/releases/tag/v1.3.11) · [数据源复核](LOCAL-SOURCE-AUDIT.md)
+
+## 1.3.12：播放失败恢复与本设备线路记忆
+
+仍通过腾讯云优先、GitHub备用获取更新，覆盖安装保留数据。默认列表修订号8补充已抽样的备用地址；CCTV6、CCTV7切换为本轮可播放抽样的默认入口。自定义列表不覆盖，也不混入公共列表同名频道。实际成功地址与解码方式只记在当前设备、当前列表，不同步到其他电视。
+
+[恢复规则](PLAYBACK-RECOVERY.md) · [备选补充](SOURCE-EXPANSION.md) · [1.3.12安装包](https://www.dajinsuan.com/tvapp/qianqiu-live/v1.3.12/QianqiuLive-1.3.12.apk)

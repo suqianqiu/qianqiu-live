@@ -6,9 +6,19 @@
 >
 > 第三方列表、视频内容和网络条件随时变化，不保证频道身份、画面实时性、持续流畅、长期可用或全部设备兼容。本声明不免除依法应承担的责任。权利或安全问题请在本仓库 Issues 提供具体链接，以便核查处理。
 
-当前版本 **1.3.11（versionCode 24）**，安装名称 **千秋电视**，包名 `com.tv.simplelive`，支持 Android 5.0 / API 21 及以上，包含 arm64-v8a、armeabi-v7a。使用 LibVLC 3.6.5；不设账号、会员或应用付费解锁。第三方内容的授权及可用性仍由各来源决定。
+当前版本 **1.3.12（versionCode 25）**，安装名称 **千秋电视**，包名 `com.tv.simplelive`，支持 Android 5.0 / API 21 及以上，包含 arm64-v8a、armeabi-v7a。使用 LibVLC 3.6.5；不设账号、会员或应用付费解锁。第三方内容的授权及可用性仍由各来源决定。
 
-[下载 1.3.11 APK 与源码](https://github.com/suqianqiu/qianqiu-live/releases/tag/v1.3.11) · [安装指南](INSTALL.md) · [完整巡检与有效性规则](docs/SOURCE_RULES.md) · [本版验证记录](docs/VERIFICATION-1.3.11.md) · [第三方许可](THIRD_PARTY.txt)
+[下载 1.3.12 APK 与源码](https://github.com/suqianqiu/qianqiu-live/releases/tag/v1.3.12) · [安装指南](INSTALL.md) · [完整巡检与有效性规则](docs/SOURCE_RULES.md) · [本版验证记录](docs/VERIFICATION-1.3.12.md) · [第三方许可](THIRD_PARTY.txt)
+
+## 1.3.12 更新：自动重连、同台换源与本机成功线路记忆
+
+- 首次连接失败也会有限重连：等待1秒、3秒各重试一次，仍失败就自动换同频道备用线路；一轮最多尝试8条，避免无限循环。
+- 连接失败不再直接切软解；收到媒体数据但无法正常出画面等解码迹象下才尝试软解。切台、退出或导入新列表会取消旧重连。
+- 看到至少30个实际输出帧且播放进度持续推进后，记住本设备成功的地址和解码方式；下次同一列表选台优先使用，7天到期。失败线路短期冷却，旧的失败巡检记录不能覆盖新默认地址。
+- 从现有10个订阅再筛选补入48条候选，覆盖32个现有频道：CCTV6新增4条、CCTV7新增5条。总计228个频道项、488条候选；候选不代表长期稳定或全设备合格。
+- 新候选通过两轮可达性、HLS更新及30帧PC解码抽样，并核对频道标识；另外10条身份或画面需复核的地址暂不补入。已剔除的45条错误源继续拦截。
+
+[腾讯云下载1.3.12](https://www.dajinsuan.com/tvapp/qianqiu-live/v1.3.12/QianqiuLive-1.3.12.apk) · [GitHub备用](https://github.com/suqianqiu/qianqiu-live/releases/tag/v1.3.12) · [恢复与记忆说明](docs/PLAYBACK-RECOVERY.md) · [候选补充记录](docs/SOURCE-EXPANSION.md) · [验证记录](docs/VERIFICATION-1.3.12.md)
 
 ## 1.3.11 更新：清理错误源，快检并发提速
 

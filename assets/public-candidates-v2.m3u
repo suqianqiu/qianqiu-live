@@ -1,4 +1,100 @@
 #EXTM3U
+#EXTINF:-1 group-title="大陆",央视六套·电影
+http://107.150.60.122/live/cctv6hd.m3u8
+#EXTINF:-1 group-title="大陆",央视六套·电影
+http://173.208.212.130:8181/720p/cctv6.m3u8
+#EXTINF:-1 group-title="大陆",央视六套·电影
+http://204.12.221.218:8181/3m1080p/cctv6.m3u8
+#EXTINF:-1 group-title="大陆",央视六套·电影
+http://sagrad.org:8181/3m1080p/cctv6.m3u8
+#EXTINF:-1 group-title="大陆",央视七套·国防军事
+http://107.150.60.122/live/cctv7hd.m3u8
+#EXTINF:-1 group-title="大陆",央视七套·国防军事
+http://173.208.212.130:8181/720p/cctv7.m3u8
+#EXTINF:-1 group-title="大陆",央视七套·国防军事
+http://198.204.228.26/live/cctv7hd.m3u8
+#EXTINF:-1 group-title="大陆",央视七套·国防军事
+http://204.12.221.218:8181/3m1080p/cctv7.m3u8
+#EXTINF:-1 group-title="大陆",央视七套·国防军事
+http://sagrad.org:8181/3m1080p/cctv7.m3u8
+#EXTINF:-1 group-title="大陆",央视十套·科教
+http://107.150.60.122/live/cctv10hd.m3u8
+#EXTINF:-1 group-title="大陆",央视四套·中文国际
+http://173.208.234.146/live/cctv4.m3u8
+#EXTINF:-1 group-title="大陆",CGTN英语
+http://english-livetx.cgtn.com/hls/yypdyyctzb_hd.m3u8
+#EXTINF:-1 group-title="大陆",CGTN记录
+https://english-livetx.cgtn.com/hls/yypdjlctzb_hd.m3u8
+#EXTINF:-1 group-title="台湾",TVBS新闻台
+http://newtvsuper.com/play/sl3_vuhzClmRELuxF4twhm4UOAaoLJ4_F3U2p1h-RZA
+#EXTINF:-1 group-title="大陆",云霄综合
+http://live.zzyxxw.com:85/live/xwzh.m3u8
+#EXTINF:-1 group-title="大陆",亳州农村
+http://zbbf2.ahbztv.com/live/418.m3u8?zanhd
+#EXTINF:-1 group-title="大陆",内蒙古卫视
+http://play1-qk.nmtv.cn/live/1769652018126032.m3u8
+#EXTINF:-1 group-title="大陆",北京卫视
+http://192.151.150.154/live/bjwshd.m3u8
+#EXTINF:-1 group-title="台湾",台湾·人间卫视
+http://61.216.67.119:1935/bltvhd/bltv1/chunklist_w1266569526.m3u
+#EXTINF:-1 group-title="大陆",四川卫视
+http://167.88.62.43:64019/0.ts
+#EXTINF:-1 group-title="大陆",大湾区卫视
+http://167.88.62.43:64011/0.ts
+#EXTINF:-1 group-title="大陆",大湾区卫视
+http://192.151.150.154/live/nfws.m3u8
+#EXTINF:-1 group-title="大陆",央视台球
+http://107.150.60.122/live/ystq.m3u8
+#EXTINF:-1 group-title="大陆",央视台球
+http://192.151.150.154/live/ystq.m3u8
+#EXTINF:-1 group-title="大陆",央视台球
+http://204.12.221.218:8181/3m1080p/ystq.m3u8
+#EXTINF:-1 group-title="大陆",央视文化精品
+http://173.208.212.130:8181/720p/ysjp.m3u8
+#EXTINF:-1 group-title="大陆",央视文化精品
+http://192.151.150.154/live/ysjp.m3u8
+#EXTINF:-1 group-title="大陆",央视文化精品
+http://198.204.228.26/live/ysjp.m3u8
+#EXTINF:-1 group-title="央视频道",女性时尚
+http://173.208.212.130:8181/720p/nxss.m3u8
+#EXTINF:-1 group-title="央视频道",女性时尚
+http://192.151.150.154/live/nxss.m3u8
+#EXTINF:-1 group-title="央视频道",女性时尚
+http://198.204.228.26/live/nxss.m3u8
+#EXTINF:-1 group-title="大陆",山东卫视
+http://192.151.150.154/live/sdwshd.m3u8
+#EXTINF:-1 group-title="大陆",广东卫视
+https://h5cdn3.kylintv.tv/live/gdtvhd_iphone.m3u8
+#EXTINF:-1 group-title="大陆",广安公共
+http://live1.gatv.com.cn:85/live/GGPD.m3u8
+#EXTINF:-1 group-title="广东频道",广州新闻
+http://tencentplay.gztv.com/live/xinwen.m3u8?txSecret=d2c2db0b598c02ec1b5623728434d367&txTime=18d57929bd3
+#EXTINF:-1 group-title="大陆",广州综合
+http://tencentplay.gztv.com/live/zonghes.m3u8?txSecret=c8dbe86d6f86eb1a21999ab479fd5667&txTime=18d3c4690e8
+#EXTINF:-1 group-title="大陆",松潘新闻综合
+http://live.spccmc.com:90/live/spxwzh.m3u8
+#EXTINF:-1 group-title="大陆",松阳综合
+http://l.cztvcloud.com/channels/lantian/SXsongyang1/720p.m3u8
+#EXTINF:-1 group-title="大陆",河北卫视
+http://event.pull.hebtv.com/jishi/weishi_tingyun.m3u8
+#EXTINF:-1 group-title="大陆",河南卫视
+http://tvcdn.stream3.hndt.com/tv/65c4a6d5017e1000b2b6ea2500000000_transios/playlist.m3u8?wsSecret=118a9b5fc215d3eb40b5050bdf2631ab&wsTime=1798823190
+#EXTINF:-1 group-title="大陆",浙江卫视
+http://zwebl02.cztv.com/live/channel01720Pnew.m3u8?auth_key=1798808736-4469eb647eceed106fe1f59cb4a51d6d-0-884dd9dcacead61fc6008c6f5bb2991f
+#EXTINF:-1 group-title="大陆",深圳卫视
+http://192.151.150.154/live/szwshd.m3u8
+#EXTINF:-1 group-title="湖南频道",湖南电视剧
+http://phoneal.qing.mgtv.com/nn_live/nn_x64/Y2hzPSZkZWY9MSZ1aXA9MTA2LjE0LjM4LjU1JnRlcm09NSZtYWNpZD02ODZlOGNmOGM4OGU3N2VjOWEwNzkzMjg5ZjUzNDg0MmFiZWM0ZjNjJnFpZD0mcmF1dGhfZW5hYmxlPW9mZiZjZG5leF9pZD1hbF9waG9uZTMmZXM9MTc5ODgzMTEyMCZ1dWlkPWY0NWVkN2M1YjlhNjQwY2ZhODlkY2NjYjc2OWMwZjIwJnM9NTEzMDc2NzZmMGU0MTc2MjBkYzlkZTdkYmM3Y2RiMzQmdWlkPSZuZHY9aW9zLTYuNS4wJnY9MiZhcz0wJl9jYXJDb2RlPTA,/HNDSJMPP360.m3u8
+#EXTINF:-1 group-title="湖南频道",湖南电视剧
+http://phoneqq.qing.mgtv.com/nn_live/nn_x64/Y2hzPSZkZWY9MSZ1aXA9MTA2LjE0LjM4LjU1JnRlcm09NSZtYWNpZD02ODZlOGNmOGM4OGU3N2VjOWEwNzkzMjg5ZjUzNDg0MmFiZWM0ZjNjJnFpZD0mcmF1dGhfZW5hYmxlPW9mZiZjZG5leF9pZD1xcV9waG9uZV9saXZlJmVzPTE3OTg4MzcyNjEmdXVpZD1lYTkyMzE5OTI2ZDY0YWMzYThkY2VmNzEwNWY5ZGIwMiZzPWE3MmYyNDdlNWI3ZWExYjdhM2VjNDg3ZWU2YzdlOTFhJnVpZD0mbmR2PWlvcy02LjUuMCZ2PTImYXM9MCZfY2FyQ29kZT0w/HNDSJMPP360.m3u8
+#EXTINF:-1 group-title="大陆",湖南经视
+http://phoneal.qing.mgtv.com/nn_live/nn_x64/Y2hzPSZkZWY9MSZ1aXA9MTA2LjE0LjM4LjU1JnRlcm09NSZtYWNpZD02ODZlOGNmOGM4OGU3N2VjOWEwNzkzMjg5ZjUzNDg0MmFiZWM0ZjNjJnFpZD0mcmF1dGhfZW5hYmxlPW9uJmNkbmV4X2lkPWFsX3Bob25lMyZlcz0xNzk4ODM3MjI4JnV1aWQ9MmQ2ZDhiNGMxNzE3NDdhYThmNTAzMzIyNzBlMTU3ZjAmcz1mMWZmMTMyMTE5ZWY3OTQ1MWNiZTI5Y2VkNGY5ZmZhYiZ1aWQ9Jm5kdj1pb3MtNi41LjAmdj0yJmFzPTAmX2NhckNvZGU9MA,,/HNJSMPP360.m3u8
+#EXTINF:-1 group-title="大陆",湖南经视
+http://phoneqq.qing.mgtv.com/nn_live/nn_x64/Y2hzPSZkZWY9MSZ1aXA9MTA2LjE0LjM4LjU1JnRlcm09NSZtYWNpZD02ODZlOGNmOGM4OGU3N2VjOWEwNzkzMjg5ZjUzNDg0MmFiZWM0ZjNjJnFpZD0mcmF1dGhfZW5hYmxlPW9uJmNkbmV4X2lkPXFxX3Bob25lX2xpdmUmZXM9MTc5ODgzMDY0MiZ1dWlkPTVjNGIwODYyOWVkZTQwYzJiODdmN2E5MGE0MDc4NDJiJnM9MmM0MDdiYTJhODY3Yzk3MTEwYTU3NTNlZmU3YzdhMWQmdWlkPSZuZHY9aW9zLTYuNS4wJnY9MiZhcz0wJl9jYXJDb2RlPTA,/HNJSMPP360.m3u8
+#EXTINF:-1 group-title="江苏频道",苏州4K
+https://tylive.kan0512.com/norecord/csztv4k_4k.m3u8
+#EXTINF:-1 group-title="大陆",萧山生活
+http://l.cztvcloud.com/channels/lantian/SXxiaoshan2/720p.m3u8?zzhed
 #EXTINF:-1 group-title="大陆",央视一套·综合
 http://74.91.26.218:82/live/cctv1hd.m3u8
 #EXTINF:-1 group-title="大陆",央视二套·财经

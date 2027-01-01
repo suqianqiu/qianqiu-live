@@ -1,0 +1,453 @@
+{
+  "review_scope": "PC two transport probes, HLS tail movement, >=30 decoded frames and station identity sample; not device quality qualification or long-term guarantee",
+  "subscriptions_fetched": 10,
+  "unseen_urls": 1071,
+  "unseen_existing_stations": 86,
+  "selected_for_probes": 222,
+  "two_pass_eligible": 93,
+  "decoded": 58,
+  "added_urls": 48,
+  "added_existing_stations": 32,
+  "deferred_samples": 10,
+  "routes": [
+    {
+      "key": "CCTV6",
+      "name": "央视六套·电影",
+      "url": "http://107.150.60.122/live/cctv6hd.m3u8",
+      "feeds": [
+        "https://raw.githubusercontent.com/CCSH/IPTV/main/live.m3u"
+      ],
+      "review": "station logo/name visually reviewed; 30 decoded frames; two transport probes and advancing HLS tail"
+    },
+    {
+      "key": "CCTV6",
+      "name": "央视六套·电影",
+      "url": "http://173.208.212.130:8181/720p/cctv6.m3u8",
+      "feeds": [
+        "https://raw.githubusercontent.com/CCSH/IPTV/main/live.m3u"
+      ],
+      "review": "station logo/name visually reviewed; 30 decoded frames; two transport probes and advancing HLS tail"
+    },
+    {
+      "key": "CCTV6",
+      "name": "央视六套·电影",
+      "url": "http://204.12.221.218:8181/3m1080p/cctv6.m3u8",
+      "feeds": [
+        "https://raw.githubusercontent.com/CCSH/IPTV/main/live.m3u"
+      ],
+      "review": "station logo/name visually reviewed; 30 decoded frames; two transport probes and advancing HLS tail"
+    },
+    {
+      "key": "CCTV6",
+      "name": "央视六套·电影",
+      "url": "http://sagrad.org:8181/3m1080p/cctv6.m3u8",
+      "feeds": [
+        "https://raw.githubusercontent.com/CCSH/IPTV/main/live.m3u"
+      ],
+      "review": "station logo/name visually reviewed; 30 decoded frames; two transport probes and advancing HLS tail"
+    },
+    {
+      "key": "CCTV7",
+      "name": "央视七套·国防军事",
+      "url": "http://107.150.60.122/live/cctv7hd.m3u8",
+      "feeds": [
+        "https://raw.githubusercontent.com/CCSH/IPTV/main/live.m3u"
+      ],
+      "review": "station logo/name visually reviewed; 30 decoded frames; two transport probes and advancing HLS tail"
+    },
+    {
+      "key": "CCTV7",
+      "name": "央视七套·国防军事",
+      "url": "http://173.208.212.130:8181/720p/cctv7.m3u8",
+      "feeds": [
+        "https://raw.githubusercontent.com/CCSH/IPTV/main/live.m3u"
+      ],
+      "review": "station logo/name visually reviewed; 30 decoded frames; two transport probes and advancing HLS tail"
+    },
+    {
+      "key": "CCTV7",
+      "name": "央视七套·国防军事",
+      "url": "http://198.204.228.26/live/cctv7hd.m3u8",
+      "feeds": [
+        "https://raw.githubusercontent.com/CCSH/IPTV/main/live.m3u"
+      ],
+      "review": "station logo/name visually reviewed; 30 decoded frames; two transport probes and advancing HLS tail"
+    },
+    {
+      "key": "CCTV7",
+      "name": "央视七套·国防军事",
+      "url": "http://204.12.221.218:8181/3m1080p/cctv7.m3u8",
+      "feeds": [
+        "https://raw.githubusercontent.com/CCSH/IPTV/main/live.m3u"
+      ],
+      "review": "station logo/name visually reviewed; 30 decoded frames; two transport probes and advancing HLS tail"
+    },
+    {
+      "key": "CCTV7",
+      "name": "央视七套·国防军事",
+      "url": "http://sagrad.org:8181/3m1080p/cctv7.m3u8",
+      "feeds": [
+        "https://raw.githubusercontent.com/CCSH/IPTV/main/live.m3u"
+      ],
+      "review": "station logo/name visually reviewed; 30 decoded frames; two transport probes and advancing HLS tail"
+    },
+    {
+      "key": "CCTV10",
+      "name": "央视十套·科教",
+      "url": "http://107.150.60.122/live/cctv10hd.m3u8",
+      "feeds": [
+        "https://raw.githubusercontent.com/CCSH/IPTV/main/live.m3u"
+      ],
+      "review": "station logo/name visually reviewed; 30 decoded frames; two transport probes and advancing HLS tail"
+    },
+    {
+      "key": "CCTV4",
+      "name": "央视四套·中文国际",
+      "url": "http://173.208.234.146/live/cctv4.m3u8",
+      "feeds": [
+        "https://raw.githubusercontent.com/CCSH/IPTV/main/live.m3u"
+      ],
+      "review": "station logo/name visually reviewed; 30 decoded frames; two transport probes and advancing HLS tail"
+    },
+    {
+      "key": "CGTN英语",
+      "name": "CGTN英语",
+      "url": "http://english-livetx.cgtn.com/hls/yypdyyctzb_hd.m3u8",
+      "feeds": [
+        "https://raw.githubusercontent.com/vbskycn/iptv/master/tv/iptv4.m3u",
+        "https://raw.githubusercontent.com/zilong7728/Collect-IPTV/main/best_sorted.m3u"
+      ],
+      "review": "station logo/name visually reviewed; 30 decoded frames; two transport probes and advancing HLS tail"
+    },
+    {
+      "key": "CGTN记录",
+      "name": "CGTN记录",
+      "url": "https://english-livetx.cgtn.com/hls/yypdjlctzb_hd.m3u8",
+      "feeds": [
+        "https://raw.githubusercontent.com/zilong7728/Collect-IPTV/main/best_sorted.m3u"
+      ],
+      "review": "station logo/name visually reviewed; 30 decoded frames; two transport probes and advancing HLS tail"
+    },
+    {
+      "key": "TVBS新闻台",
+      "name": "TVBS新闻台",
+      "url": "http://newtvsuper.com/play/sl3_vuhzClmRELuxF4twhm4UOAaoLJ4_F3U2p1h-RZA",
+      "feeds": [
+        "https://raw.githubusercontent.com/CCSH/IPTV/main/live.m3u"
+      ],
+      "review": "station logo/name visually reviewed; 30 decoded frames; two transport probes and advancing HLS tail"
+    },
+    {
+      "key": "云霄综合",
+      "name": "云霄综合",
+      "url": "http://live.zzyxxw.com:85/live/xwzh.m3u8",
+      "feeds": [
+        "https://raw.githubusercontent.com/zilong7728/Collect-IPTV/main/best_sorted.m3u"
+      ],
+      "review": "station logo/name visually reviewed; 30 decoded frames; two transport probes and advancing HLS tail"
+    },
+    {
+      "key": "亳州农村",
+      "name": "亳州农村",
+      "url": "http://zbbf2.ahbztv.com/live/418.m3u8?zanhd",
+      "feeds": [
+        "https://raw.githubusercontent.com/zilong7728/Collect-IPTV/main/best_sorted.m3u",
+        "https://raw.githubusercontent.com/cs3306/IPTV-Sources/main/data/output/iptv_collection.m3u"
+      ],
+      "review": "station logo/name visually reviewed; 30 decoded frames; two transport probes and advancing HLS tail"
+    },
+    {
+      "key": "内蒙古卫视",
+      "name": "内蒙古卫视",
+      "url": "http://play1-qk.nmtv.cn/live/1769652018126032.m3u8",
+      "feeds": [
+        "https://raw.githubusercontent.com/vbskycn/iptv/master/tv/iptv4.m3u"
+      ],
+      "review": "station logo/name visually reviewed; 30 decoded frames; two transport probes and advancing HLS tail"
+    },
+    {
+      "key": "北京卫视",
+      "name": "北京卫视",
+      "url": "http://192.151.150.154/live/bjwshd.m3u8",
+      "feeds": [
+        "https://raw.githubusercontent.com/CCSH/IPTV/main/live.m3u"
+      ],
+      "review": "station logo/name visually reviewed; 30 decoded frames; two transport probes and advancing HLS tail"
+    },
+    {
+      "key": "台湾人间卫视",
+      "name": "台湾·人间卫视",
+      "url": "http://61.216.67.119:1935/bltvhd/bltv1/chunklist_w1266569526.m3u",
+      "feeds": [
+        "https://raw.githubusercontent.com/zilong7728/Collect-IPTV/main/best_sorted.m3u"
+      ],
+      "review": "station logo/name visually reviewed; 30 decoded frames; two transport probes and advancing HLS tail"
+    },
+    {
+      "key": "四川卫视",
+      "name": "四川卫视",
+      "url": "http://167.88.62.43:64019/0.ts",
+      "feeds": [
+        "https://raw.githubusercontent.com/CCSH/IPTV/main/live.m3u"
+      ],
+      "review": "station logo/name visually reviewed; 30 decoded frames; two transport probes and advancing HLS tail"
+    },
+    {
+      "key": "大湾区卫视",
+      "name": "大湾区卫视",
+      "url": "http://167.88.62.43:64011/0.ts",
+      "feeds": [
+        "https://raw.githubusercontent.com/CCSH/IPTV/main/live.m3u"
+      ],
+      "review": "station logo/name visually reviewed; 30 decoded frames; two transport probes and advancing HLS tail"
+    },
+    {
+      "key": "大湾区卫视",
+      "name": "大湾区卫视",
+      "url": "http://192.151.150.154/live/nfws.m3u8",
+      "feeds": [
+        "https://raw.githubusercontent.com/CCSH/IPTV/main/live.m3u"
+      ],
+      "review": "station logo/name visually reviewed; 30 decoded frames; two transport probes and advancing HLS tail"
+    },
+    {
+      "key": "央视台球",
+      "name": "央视台球",
+      "url": "http://107.150.60.122/live/ystq.m3u8",
+      "feeds": [
+        "https://raw.githubusercontent.com/CCSH/IPTV/main/live.m3u",
+        "https://raw.githubusercontent.com/cs3306/IPTV-Sources/main/data/output/iptv_collection.m3u"
+      ],
+      "review": "station logo/name visually reviewed; 30 decoded frames; two transport probes and advancing HLS tail"
+    },
+    {
+      "key": "央视台球",
+      "name": "央视台球",
+      "url": "http://192.151.150.154/live/ystq.m3u8",
+      "feeds": [
+        "https://raw.githubusercontent.com/CCSH/IPTV/main/live.m3u"
+      ],
+      "review": "station logo/name visually reviewed; 30 decoded frames; two transport probes and advancing HLS tail"
+    },
+    {
+      "key": "央视台球",
+      "name": "央视台球",
+      "url": "http://204.12.221.218:8181/3m1080p/ystq.m3u8",
+      "feeds": [
+        "https://raw.githubusercontent.com/CCSH/IPTV/main/live.m3u"
+      ],
+      "review": "station logo/name visually reviewed; 30 decoded frames; two transport probes and advancing HLS tail"
+    },
+    {
+      "key": "央视文化精品",
+      "name": "央视文化精品",
+      "url": "http://173.208.212.130:8181/720p/ysjp.m3u8",
+      "feeds": [
+        "https://raw.githubusercontent.com/CCSH/IPTV/main/live.m3u"
+      ],
+      "review": "station logo/name visually reviewed; 30 decoded frames; two transport probes and advancing HLS tail"
+    },
+    {
+      "key": "央视文化精品",
+      "name": "央视文化精品",
+      "url": "http://192.151.150.154/live/ysjp.m3u8",
+      "feeds": [
+        "https://raw.githubusercontent.com/CCSH/IPTV/main/live.m3u"
+      ],
+      "review": "station logo/name visually reviewed; 30 decoded frames; two transport probes and advancing HLS tail"
+    },
+    {
+      "key": "央视文化精品",
+      "name": "央视文化精品",
+      "url": "http://198.204.228.26/live/ysjp.m3u8",
+      "feeds": [
+        "https://raw.githubusercontent.com/CCSH/IPTV/main/live.m3u"
+      ],
+      "review": "station logo/name visually reviewed; 30 decoded frames; two transport probes and advancing HLS tail"
+    },
+    {
+      "key": "女性时尚",
+      "name": "女性时尚",
+      "url": "http://173.208.212.130:8181/720p/nxss.m3u8",
+      "feeds": [
+        "https://raw.githubusercontent.com/CCSH/IPTV/main/live.m3u"
+      ],
+      "review": "station logo/name visually reviewed; 30 decoded frames; two transport probes and advancing HLS tail"
+    },
+    {
+      "key": "女性时尚",
+      "name": "女性时尚",
+      "url": "http://192.151.150.154/live/nxss.m3u8",
+      "feeds": [
+        "https://raw.githubusercontent.com/CCSH/IPTV/main/live.m3u"
+      ],
+      "review": "station logo/name visually reviewed; 30 decoded frames; two transport probes and advancing HLS tail"
+    },
+    {
+      "key": "女性时尚",
+      "name": "女性时尚",
+      "url": "http://198.204.228.26/live/nxss.m3u8",
+      "feeds": [
+        "https://raw.githubusercontent.com/CCSH/IPTV/main/live.m3u"
+      ],
+      "review": "station logo/name visually reviewed; 30 decoded frames; two transport probes and advancing HLS tail"
+    },
+    {
+      "key": "山东卫视",
+      "name": "山东卫视",
+      "url": "http://192.151.150.154/live/sdwshd.m3u8",
+      "feeds": [
+        "https://raw.githubusercontent.com/CCSH/IPTV/main/live.m3u"
+      ],
+      "review": "station logo/name visually reviewed; 30 decoded frames; two transport probes and advancing HLS tail"
+    },
+    {
+      "key": "广东卫视",
+      "name": "广东卫视",
+      "url": "https://h5cdn3.kylintv.tv/live/gdtvhd_iphone.m3u8",
+      "feeds": [
+        "https://raw.githubusercontent.com/CCSH/IPTV/main/live.m3u"
+      ],
+      "review": "station logo/name visually reviewed; 30 decoded frames; two transport probes and advancing HLS tail"
+    },
+    {
+      "key": "广安公共",
+      "name": "广安公共",
+      "url": "http://live1.gatv.com.cn:85/live/GGPD.m3u8",
+      "feeds": [
+        "https://raw.githubusercontent.com/cs3306/IPTV-Sources/main/data/output/iptv_collection.m3u"
+      ],
+      "review": "station logo/name visually reviewed; 30 decoded frames; two transport probes and advancing HLS tail"
+    },
+    {
+      "key": "广州新闻",
+      "name": "广州新闻",
+      "url": "http://tencentplay.gztv.com/live/xinwen.m3u8?txSecret=d2c2db0b598c02ec1b5623728434d367&txTime=18d57929bd3",
+      "feeds": [
+        "https://raw.githubusercontent.com/zilong7728/Collect-IPTV/main/best_sorted.m3u",
+        "https://raw.githubusercontent.com/cs3306/IPTV-Sources/main/data/output/iptv_collection.m3u"
+      ],
+      "review": "station logo/name visually reviewed; 30 decoded frames; two transport probes and advancing HLS tail"
+    },
+    {
+      "key": "广州综合",
+      "name": "广州综合",
+      "url": "http://tencentplay.gztv.com/live/zonghes.m3u8?txSecret=c8dbe86d6f86eb1a21999ab479fd5667&txTime=18d3c4690e8",
+      "feeds": [
+        "https://raw.githubusercontent.com/zilong7728/Collect-IPTV/main/best_sorted.m3u",
+        "https://raw.githubusercontent.com/cs3306/IPTV-Sources/main/data/output/iptv_collection.m3u"
+      ],
+      "review": "station logo/name visually reviewed; 30 decoded frames; two transport probes and advancing HLS tail"
+    },
+    {
+      "key": "松潘新闻综合",
+      "name": "松潘新闻综合",
+      "url": "http://live.spccmc.com:90/live/spxwzh.m3u8",
+      "feeds": [
+        "https://raw.githubusercontent.com/zilong7728/Collect-IPTV/main/best_sorted.m3u",
+        "https://raw.githubusercontent.com/cs3306/IPTV-Sources/main/data/output/iptv_collection.m3u"
+      ],
+      "review": "station logo/name visually reviewed; 30 decoded frames; two transport probes and advancing HLS tail"
+    },
+    {
+      "key": "松阳综合",
+      "name": "松阳综合",
+      "url": "http://l.cztvcloud.com/channels/lantian/SXsongyang1/720p.m3u8",
+      "feeds": [
+        "https://raw.githubusercontent.com/zilong7728/Collect-IPTV/main/best_sorted.m3u"
+      ],
+      "review": "station logo/name visually reviewed; 30 decoded frames; two transport probes and advancing HLS tail"
+    },
+    {
+      "key": "河北卫视",
+      "name": "河北卫视",
+      "url": "http://event.pull.hebtv.com/jishi/weishi_tingyun.m3u8",
+      "feeds": [
+        "https://raw.githubusercontent.com/zilong7728/Collect-IPTV/main/best_sorted.m3u"
+      ],
+      "review": "station logo/name visually reviewed; 30 decoded frames; two transport probes and advancing HLS tail"
+    },
+    {
+      "key": "河南卫视",
+      "name": "河南卫视",
+      "url": "http://tvcdn.stream3.hndt.com/tv/65c4a6d5017e1000b2b6ea2500000000_transios/playlist.m3u8?wsSecret=118a9b5fc215d3eb40b5050bdf2631ab&wsTime=1798823190",
+      "feeds": [
+        "https://raw.githubusercontent.com/hujingguang/ChinaIPTV/main/cnTV_AutoUpdate.m3u8"
+      ],
+      "review": "station logo/name visually reviewed; 30 decoded frames; two transport probes and advancing HLS tail"
+    },
+    {
+      "key": "浙江卫视",
+      "name": "浙江卫视",
+      "url": "http://zwebl02.cztv.com/live/channel01720Pnew.m3u8?auth_key=1798808736-4469eb647eceed106fe1f59cb4a51d6d-0-884dd9dcacead61fc6008c6f5bb2991f",
+      "feeds": [
+        "https://raw.githubusercontent.com/hujingguang/ChinaIPTV/main/cnTV_AutoUpdate.m3u8"
+      ],
+      "review": "station logo/name visually reviewed; 30 decoded frames; two transport probes and advancing HLS tail"
+    },
+    {
+      "key": "深圳卫视",
+      "name": "深圳卫视",
+      "url": "http://192.151.150.154/live/szwshd.m3u8",
+      "feeds": [
+        "https://raw.githubusercontent.com/CCSH/IPTV/main/live.m3u"
+      ],
+      "review": "station logo/name visually reviewed; 30 decoded frames; two transport probes and advancing HLS tail"
+    },
+    {
+      "key": "湖南电视剧",
+      "name": "湖南电视剧",
+      "url": "http://phoneal.qing.mgtv.com/nn_live/nn_x64/Y2hzPSZkZWY9MSZ1aXA9MTA2LjE0LjM4LjU1JnRlcm09NSZtYWNpZD02ODZlOGNmOGM4OGU3N2VjOWEwNzkzMjg5ZjUzNDg0MmFiZWM0ZjNjJnFpZD0mcmF1dGhfZW5hYmxlPW9mZiZjZG5leF9pZD1hbF9waG9uZTMmZXM9MTc5ODgzMTEyMCZ1dWlkPWY0NWVkN2M1YjlhNjQwY2ZhODlkY2NjYjc2OWMwZjIwJnM9NTEzMDc2NzZmMGU0MTc2MjBkYzlkZTdkYmM3Y2RiMzQmdWlkPSZuZHY9aW9zLTYuNS4wJnY9MiZhcz0wJl9jYXJDb2RlPTA,/HNDSJMPP360.m3u8",
+      "feeds": [
+        "https://raw.githubusercontent.com/zilong7728/Collect-IPTV/main/best_sorted.m3u"
+      ],
+      "review": "station logo/name visually reviewed; 30 decoded frames; two transport probes and advancing HLS tail"
+    },
+    {
+      "key": "湖南电视剧",
+      "name": "湖南电视剧",
+      "url": "http://phoneqq.qing.mgtv.com/nn_live/nn_x64/Y2hzPSZkZWY9MSZ1aXA9MTA2LjE0LjM4LjU1JnRlcm09NSZtYWNpZD02ODZlOGNmOGM4OGU3N2VjOWEwNzkzMjg5ZjUzNDg0MmFiZWM0ZjNjJnFpZD0mcmF1dGhfZW5hYmxlPW9mZiZjZG5leF9pZD1xcV9waG9uZV9saXZlJmVzPTE3OTg4MzcyNjEmdXVpZD1lYTkyMzE5OTI2ZDY0YWMzYThkY2VmNzEwNWY5ZGIwMiZzPWE3MmYyNDdlNWI3ZWExYjdhM2VjNDg3ZWU2YzdlOTFhJnVpZD0mbmR2PWlvcy02LjUuMCZ2PTImYXM9MCZfY2FyQ29kZT0w/HNDSJMPP360.m3u8",
+      "feeds": [
+        "https://raw.githubusercontent.com/hujingguang/ChinaIPTV/main/cnTV_AutoUpdate.m3u8"
+      ],
+      "review": "station logo/name visually reviewed; 30 decoded frames; two transport probes and advancing HLS tail"
+    },
+    {
+      "key": "湖南经视",
+      "name": "湖南经视",
+      "url": "http://phoneal.qing.mgtv.com/nn_live/nn_x64/Y2hzPSZkZWY9MSZ1aXA9MTA2LjE0LjM4LjU1JnRlcm09NSZtYWNpZD02ODZlOGNmOGM4OGU3N2VjOWEwNzkzMjg5ZjUzNDg0MmFiZWM0ZjNjJnFpZD0mcmF1dGhfZW5hYmxlPW9uJmNkbmV4X2lkPWFsX3Bob25lMyZlcz0xNzk4ODM3MjI4JnV1aWQ9MmQ2ZDhiNGMxNzE3NDdhYThmNTAzMzIyNzBlMTU3ZjAmcz1mMWZmMTMyMTE5ZWY3OTQ1MWNiZTI5Y2VkNGY5ZmZhYiZ1aWQ9Jm5kdj1pb3MtNi41LjAmdj0yJmFzPTAmX2NhckNvZGU9MA,,/HNJSMPP360.m3u8",
+      "feeds": [
+        "https://raw.githubusercontent.com/hujingguang/ChinaIPTV/main/cnTV_AutoUpdate.m3u8"
+      ],
+      "review": "station logo/name visually reviewed; 30 decoded frames; two transport probes and advancing HLS tail"
+    },
+    {
+      "key": "湖南经视",
+      "name": "湖南经视",
+      "url": "http://phoneqq.qing.mgtv.com/nn_live/nn_x64/Y2hzPSZkZWY9MSZ1aXA9MTA2LjE0LjM4LjU1JnRlcm09NSZtYWNpZD02ODZlOGNmOGM4OGU3N2VjOWEwNzkzMjg5ZjUzNDg0MmFiZWM0ZjNjJnFpZD0mcmF1dGhfZW5hYmxlPW9uJmNkbmV4X2lkPXFxX3Bob25lX2xpdmUmZXM9MTc5ODgzMDY0MiZ1dWlkPTVjNGIwODYyOWVkZTQwYzJiODdmN2E5MGE0MDc4NDJiJnM9MmM0MDdiYTJhODY3Yzk3MTEwYTU3NTNlZmU3YzdhMWQmdWlkPSZuZHY9aW9zLTYuNS4wJnY9MiZhcz0wJl9jYXJDb2RlPTA,/HNJSMPP360.m3u8",
+      "feeds": [
+        "https://raw.githubusercontent.com/zilong7728/Collect-IPTV/main/best_sorted.m3u"
+      ],
+      "review": "station logo/name visually reviewed; 30 decoded frames; two transport probes and advancing HLS tail"
+    },
+    {
+      "key": "苏州",
+      "name": "苏州4K",
+      "url": "https://tylive.kan0512.com/norecord/csztv4k_4k.m3u8",
+      "feeds": [
+        "https://raw.githubusercontent.com/vbskycn/iptv/master/tv/iptv4.m3u"
+      ],
+      "review": "station logo/name visually reviewed; 30 decoded frames; two transport probes and advancing HLS tail"
+    },
+    {
+      "key": "萧山生活",
+      "name": "萧山生活",
+      "url": "http://l.cztvcloud.com/channels/lantian/SXxiaoshan2/720p.m3u8?zzhed",
+      "feeds": [
+        "https://raw.githubusercontent.com/zilong7728/Collect-IPTV/main/best_sorted.m3u",
+        "https://raw.githubusercontent.com/cs3306/IPTV-Sources/main/data/output/iptv_collection.m3u"
+      ],
+      "review": "station logo/name visually reviewed; 30 decoded frames; two transport probes and advancing HLS tail"
+    }
+  ]
+}

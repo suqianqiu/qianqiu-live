@@ -23,24 +23,30 @@ public final class MainActivity extends Activity {
     private static final String PUBLIC_LIST = "https://iptv-org.github.io/iptv/countries/cn.m3u";
     private static final String DEMO = "https://storage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4";
     private static final int FILE_PICKER = 101;
-    private static final int BUNDLE_REVISION = 7;
+    private static final int BUNDLE_REVISION = 8;
     private final Handler handler = new Handler(Looper.getMainLooper());
     private final ExecutorService worker = Executors.newSingleThreadExecutor();
     private final ExecutorService playerWorker = Executors.newSingleThreadExecutor();
     private int closingPlayers;
     private boolean pendingPlay, destroyed, exiting;
     private final PlaybackRecovery recovery=new PlaybackRecovery();
+    private RouteFailover routePlan;
+    private final Map<String,Long> routeCooldowns=new HashMap<String,Long>();
+    private final Map<String,LinkedHashMap<String,Playlist.Channel>> playbackCandidates=new HashMap<String,LinkedHashMap<String,Playlist.Channel>>();
+    private Playlist.Channel playingChannel;
+    private String playingSource="";
+    private PlaybackEvidence playbackEvidence=new PlaybackEvidence();
+    private boolean playbackMediaData,rememberedPlayback,stablePlayback;
     private Runnable reconnect;
     private final Runnable playbackWatch=new Runnable(){public void run(){
         if(!foreground||destroyed)return;
-        if(player!=null&&seenVideo&&reconnect==null){
-            // Stats are counters, not frame colors: still scenes do not trigger reconnects.
-            try{
-                org.videolan.libvlc.interfaces.IMedia current=player.getMedia();
-                if(current!=null)try{org.videolan.libvlc.interfaces.IMedia.Stats stats=current.getStats();if(stats!=null)recovery.frames(stats.displayedPictures,SystemClock.elapsedRealtime());}finally{current.release();}
-            }catch(RuntimeException ignored){/* Clock monitoring still works without native stats. */}
-            String reason=recovery.stalled(SystemClock.elapsedRealtime());
-            if(reason!=null)scheduleReconnect(reason);
+        if(player!=null&&reconnect==null){
+            collectPlaybackStats();long now=SystemClock.elapsedRealtime();
+            if(!rememberedPlayback&&playbackEvidence.successful(now))rememberPlayback();
+            if(!stablePlayback&&playbackEvidence.stable(now)){stablePlayback=true;if(routePlan!=null)routePlan.stable();}
+            if(seenVideo&&playbackEvidence.progressed()){
+                String reason=recovery.stalled(now);if(reason!=null)scheduleReconnect(reason);
+            }
         }
         handler.postDelayed(this,2000);
     }};
@@ -73,7 +79,7 @@ public final class MainActivity extends Activity {
     private int mode, index = -1, playGeneration, loadGeneration;
     private boolean foreground, softwareRetry, seenVideo;
     private String source = "", currentDecode = "", state = "等待选台";
-    private static final String[] MODES = {"自动：优先硬解，失败后尝试软解", "仅硬解", "仅软解"};
+    private static final String[] MODES = {"自动：硬解优先，解码异常尝试软解", "仅硬解", "仅软解"};
     private final Runnable hideHint = new Runnable() {
         public void run() { if (panel.getVisibility() != View.VISIBLE) hint.setVisibility(View.GONE); }
     };
@@ -116,6 +122,7 @@ public final class MainActivity extends Activity {
                 updateList(); setState("选择演示片测试，或在设置中导入公开直播列表");
             }
         } else setState("已读取上次列表，按确定键选台");
+        rebuildPlaybackCandidates();
     }
     private int dp(float value) { return (int)(value * getResources().getDisplayMetrics().density + .5f); }
     private TextView label(String text, int size, int color) {
@@ -319,18 +326,70 @@ public final class MainActivity extends Activity {
     private void play(int position, boolean retrySoft) {
         playRequest(position,retrySoft,false);
     }
+    private void mergePlaybackCandidates(Collection<Playlist.Channel> rows){
+        for(Playlist.Channel c:rows){if(SourceAliases.rejected(c.url))continue;String key=SourceInspector.key(SourceAliases.routeName(c.name,c.url));LinkedHashMap<String,Playlist.Channel> routes=playbackCandidates.get(key);
+            if(routes==null){routes=new LinkedHashMap<String,Playlist.Channel>();playbackCandidates.put(key,routes);}if(routes.size()<64||routes.containsKey(c.url))routes.put(c.url,c);}
+    }
+    private void rebuildPlaybackCandidates(){
+        playbackCandidates.clear();mergePlaybackCandidates(channels);
+        final String scanSource=source,file=candidateFile();final int generation=loadGeneration;
+        worker.execute(new Runnable(){public void run(){
+            final ArrayList<Playlist.Channel> rows=new ArrayList<Playlist.Channel>();
+            if(PUBLIC_LIST.equals(scanSource))try(InputStream in=getAssets().open("public-candidates-v3.m3u")){rows.addAll(Playlist.parse(Playlist.read(in),PUBLIC_LIST));}catch(Exception ignored){}
+            try(InputStream in=openFileInput(file)){rows.addAll(Playlist.parse(Playlist.read(in),scanSource));}catch(Exception ignored){}
+            handler.post(new Runnable(){public void run(){if(!destroyed&&!exiting&&generation==loadGeneration&&source.equals(scanSource))mergePlaybackCandidates(rows);}});
+        }});
+    }
+    private String playbackMemoryKey(String station){return "playedRoute:v1:"+source+"\n"+station;}
+    private RouteFailover.Success playbackSuccess(String station){
+        try{org.json.JSONObject j=new org.json.JSONObject(prefs.getString(playbackMemoryKey(station),"{}"));RouteFailover.Success s=new RouteFailover.Success(j.getString("url"),j.optBoolean("soft"),j.getLong("at"));return s.fresh(System.currentTimeMillis())?s:null;}catch(Exception ignored){return null;}
+    }
+    private int playbackRank(String url){SourceInspector.Health h=channelHealth.get(url);if(h==null)return 2;long now=System.currentTimeMillis();return h.ok&&SourceInspector.fresh(h,now)?0:h.reachable&&SourceInspector.quickFresh(h.quickAt,true,now)?1:2;}
+    private List<String> playbackRoutes(Playlist.Channel channel){
+        String key=SourceInspector.key(channel.name);LinkedHashMap<String,Playlist.Channel> saved=playbackCandidates.get(key);ArrayList<String> sorted=new ArrayList<String>();
+        if(!SourceAliases.rejected(channel.url))sorted.add(channel.url);if(saved!=null)for(String url:saved.keySet())if(!SourceAliases.rejected(url)&&!sorted.contains(url))sorted.add(url);
+        Collections.sort(sorted,new Comparator<String>(){public int compare(String a,String b){return Integer.compare(playbackRank(a),playbackRank(b));}});
+        RouteFailover.Success preferred=playbackSuccess(key);ArrayList<String> result=new ArrayList<String>();if(preferred!=null)result.add(preferred.url);
+        // Spread alternatives across entry hosts before trying duplicate mirrors on one host.
+        Set<String> hosts=new HashSet<String>();for(String url:result)hosts.add(routeHost(url));
+        for(String url:sorted)if(hosts.add(routeHost(url))&&!result.contains(url))result.add(url);
+        for(String url:sorted)if(!result.contains(url))result.add(url);return result;
+    }
+    private static String routeHost(String url){try{return new java.net.URI(url).getHost();}catch(Exception ignored){return url;}}
+    private static String routeLabel(String url){try{java.net.URI u=new java.net.URI(url);return u.getHost()+u.getPath();}catch(Exception ignored){return "invalid route";}}
+    private boolean preferredSoftware(String url){if(index<0)return false;RouteFailover.Success success=playbackSuccess(SourceInspector.key(channels.get(index).name));return success!=null&&success.url.equals(url)&&success.software;}
+    private void forgetFailedPlayback(String url){if(index<0)return;String key=SourceInspector.key(channels.get(index).name);RouteFailover.Success s=playbackSuccess(key);if(s!=null&&s.url.equals(url))prefs.edit().remove(playbackMemoryKey(key)).apply();}
+    private void collectPlaybackStats(){
+        if(player==null)return;
+        try{org.videolan.libvlc.interfaces.IMedia current=player.getMedia();if(current!=null)try{
+            org.videolan.libvlc.interfaces.IMedia.Stats stats=current.getStats();if(stats!=null){playbackMediaData|=stats.demuxReadBytes>4096||stats.decodedVideo>0;playbackEvidence.frames(stats.displayedPictures);recovery.frames(stats.displayedPictures,SystemClock.elapsedRealtime());}
+        }finally{current.release();}}catch(RuntimeException ignored){}
+    }
+    private void rememberPlayback(){
+        if(playingChannel==null||!source.equals(playingSource)||SourceAliases.rejected(playingChannel.url))return;
+        try{String key=SourceInspector.key(playingChannel.name);org.json.JSONObject j=new org.json.JSONObject().put("url",playingChannel.url).put("soft",mode==2||softwareRetry).put("at",System.currentTimeMillis());
+            prefs.edit().putString(playbackMemoryKey(key),j.toString()).apply();rememberedPlayback=true;
+            android.util.Log.i("SimpleLiveTV","device route success channel="+key+" route="+routeLabel(playingChannel.url)+" soft="+(mode==2||softwareRetry));
+        }catch(Exception ignored){}
+    }
     private void playRequest(int position, boolean retrySoft, boolean automatic) {
         if (!foreground || vlc == null || channels.isEmpty()) return;
         cancelReconnect();if(!automatic)recovery.reset();
         if(inspector!=null&&!inspectionManual){cancelInspection();inspectionStatus.setText("播放时暂停自动深测；下次进入续测，或手动巡检");}
+        index = (position + channels.size()) % channels.size();
+        if(!automatic||routePlan==null){Playlist.Channel selected=channels.get(index);String key=SourceInspector.key(selected.name);List<String> routes=playbackRoutes(selected);routePlan=new RouteFailover(source+"\n"+key,routes,routeCooldowns,SystemClock.elapsedRealtime());
+            // An explicit user retry can re-test the selected URL if every candidate is cooling.
+            if(routePlan.current()==null&&!SourceAliases.rejected(selected.url)){routeCooldowns.remove(source+"\n"+key+"\n"+selected.url);routePlan=new RouteFailover(source+"\n"+key,Collections.singletonList(selected.url),routeCooldowns,SystemClock.elapsedRealtime());}
+        }
+        if(routePlan.current()==null){unavailable("同频道没有可尝试的候选线路，请稍后重试");return;}
         disposePlayer();
         playbackError.setVisibility(View.GONE);
-        index = (position + channels.size()) % channels.size();
+        Playlist.Channel selected=channels.get(index);playingChannel=new Playlist.Channel(selected.name,routePlan.current(),selected.group);playingSource=source;channels.set(index,playingChannel);
         prefs.edit().putInt("lastIndex", index).apply();
-        softwareRetry = retrySoft; seenVideo = false;
-        currentDecode = (mode == 2 || retrySoft) ? "软解" : (mode == 1 ? "硬解" : "优先硬解");
-        android.util.Log.i("SimpleLiveTV", "play mode=" + mode + " softwareRetry=" + retrySoft + " generation=" + playGeneration);
-        setState(retrySoft ? "正在尝试软解" : "正在连接");
+        softwareRetry = mode==0&&(retrySoft||preferredSoftware(playingChannel.url)); seenVideo = false;
+        currentDecode = (mode == 2 || softwareRetry) ? "软解" : (mode == 1 ? "硬解" : "优先硬解");
+        android.util.Log.i("SimpleLiveTV", "play mode=" + mode + " softwareRetry=" + softwareRetry + " generation=" + playGeneration+" channel="+SourceInspector.key(playingChannel.name)+" route="+routeLabel(playingChannel.url)+" candidate="+routePlan.number()+"/"+routePlan.size());
+        setState(softwareRetry ? "正在尝试软解" : "正在连接线路 "+routePlan.number()+"/"+routePlan.size());
         int playingRow=drawerPosition(index);if(playingRow>=0)list.setItemChecked(playingRow, true);
         pendingPlay = true;
         if (closingPlayers > 0) {
@@ -346,12 +405,13 @@ public final class MainActivity extends Activity {
     private void startPendingPlayback() {
         if (!pendingPlay || closingPlayers != 0 || !foreground || destroyed || vlc == null) return;
         pendingPlay = false;
-        String rejected = SourceAliases.rejectionReason(channels.get(index).url);
+        String rejected = SourceAliases.rejectionReason(playingChannel.url);
         if (rejected != null) {
             unavailable(rejected);
             return;
         }
         recovery.start(SystemClock.elapsedRealtime());
+        playbackEvidence=new PlaybackEvidence();playbackMediaData=false;rememberedPlayback=false;stablePlayback=false;
         handler.removeCallbacks(playbackWatch);handler.postDelayed(playbackWatch,2000);
         playbackError.setVisibility(View.GONE);
         final int generation = playGeneration;
@@ -362,7 +422,7 @@ public final class MainActivity extends Activity {
             out.attachViews(new IVLCVout.OnNewVideoLayoutListener() {
                 public void onNewVideoLayout(IVLCVout vout, int w, int h, int vw, int vh, int sn, int sd) {
                     if (generation != playGeneration || player == null || w == 0 || h == 0) return;
-                    if(!seenVideo)recovery.start(SystemClock.elapsedRealtime());seenVideo = true;
+                    if(!seenVideo)recovery.start(SystemClock.elapsedRealtime());seenVideo = true;playbackEvidence.output();
                     videoCover.setVisibility(View.GONE);
                     android.util.Log.i("SimpleLiveTV", "video-layout " + w + "x" + h + " mode=" + mode + " softRetry=" + softwareRetry);
                     // Preserve display aspect ratio, including non-square sample pixels.
@@ -382,22 +442,22 @@ public final class MainActivity extends Activity {
                         case MediaPlayer.Event.Buffering:
                             if (event.getBuffering() < 100) setState("正在缓冲 " + (int)event.getBuffering() + "%"); break;
                         case MediaPlayer.Event.Playing: setState("正在播放"); break;
-                        case MediaPlayer.Event.TimeChanged: recovery.clock(event.getTimeChanged(),SystemClock.elapsedRealtime());break;
+                        case MediaPlayer.Event.TimeChanged: long now=SystemClock.elapsedRealtime();recovery.clock(event.getTimeChanged(),now);playbackEvidence.clock(event.getTimeChanged(),now);break;
                         case MediaPlayer.Event.Vout:
                             if (event.getVoutCount() > 0) {
-                                if(!seenVideo)recovery.start(SystemClock.elapsedRealtime());seenVideo = true; videoCover.setVisibility(View.GONE);
+                                if(!seenVideo)recovery.start(SystemClock.elapsedRealtime());seenVideo = true;playbackEvidence.output(); videoCover.setVisibility(View.GONE);
                                 android.util.Log.i("SimpleLiveTV", "video-output ready mode=" + mode + " softRetry=" + softwareRetry);
                             }
                             break;
                         case MediaPlayer.Event.EncounteredError: failed(generation); break;
                         case MediaPlayer.Event.EndReached:
                             if (!seenVideo) failed(generation);
-                            else if(!PlaybackRecovery.finite(channels.get(index).url,"直接播放".equals(channels.get(index).name),player.getLength()))scheduleReconnect("直播连接结束");
+                            else if(!PlaybackRecovery.finite(playingChannel.url,"直接播放".equals(playingChannel.name),player.getLength()))scheduleReconnect("直播连接结束");
                             else {handler.removeCallbacks(playbackWatch);setState("播放结束；按 ↑/↓ 换台，按返回回到列表");} break;
                     }
                 }
             });
-            Media media = new Media(vlc, Uri.parse(channels.get(index).url));
+            Media media = new Media(vlc, Uri.parse(playingChannel.url));
             try {
                 media.setHWDecoderEnabled(mode != 2 && !softwareRetry, mode == 1);
                 media.addOption(":network-caching=1800");
@@ -414,10 +474,8 @@ public final class MainActivity extends Activity {
         }
     }
     private void noVideo(int generation) {
-        if (generation != playGeneration || player == null || !foreground || seenVideo) return;
-        if(recovery.attempts()>0)scheduleReconnect("重连后未出现画面");
-        else if (mode == 0 && !softwareRetry) playRequest(index, true,true);
-        else unavailable("20 秒未出现画面，请检查直播源或网络");
+        if (generation != playGeneration || player == null || !foreground || playbackEvidence.progressed()) return;
+        collectPlaybackStats();recoverPlayback("20秒未正常出画面",playbackMediaData);
     }
     private void unavailable(String reason) {
         cancelReconnect();
@@ -437,22 +495,33 @@ public final class MainActivity extends Activity {
         handler.post(new Runnable() {
             public void run() {
                 if (generation != playGeneration || !foreground) return;
-                if(seenVideo||recovery.attempts()>0)scheduleReconnect("播放连接中断");
-                else if (mode == 0 && !softwareRetry) playRequest(index, true,true);
-                else unavailable("地址失效、网络或格式可能不兼容");
+                collectPlaybackStats();recoverPlayback(seenVideo?"播放连接中断":"线路连接失败",!seenVideo&&playbackMediaData);
             }
         });
     }
     private void cancelReconnect(){if(reconnect!=null){handler.removeCallbacks(reconnect);reconnect=null;}}
     private void scheduleReconnect(String reason){
-        if(!foreground||destroyed||index<0||reconnect!=null)return;
-        long delay=recovery.nextDelay();
-        if(delay<0){unavailable("已自动重连3次仍未恢复，请换台或稍后重试");return;}
-        final int channel=index;final boolean soft=mode==2||(mode==0&&(softwareRetry||recovery.attempts()>=2));
-        disposePlayer();final int token=playGeneration;
-        setState(reason+"，正在自动重连（"+recovery.attempts()+"/3）");
-        android.util.Log.i("SimpleLiveTV","automatic reconnect attempt="+recovery.attempts()+" cause="+reason);
-        reconnect=new Runnable(){public void run(){reconnect=null;if(token==playGeneration&&foreground&&!destroyed&&channel==index)playRequest(channel,soft,true);}};
+        collectPlaybackStats();recoverPlayback(reason,"视频画面停止更新".equals(reason));
+    }
+    private void recoverPlayback(String reason,boolean decoderEvidence){
+        if(!foreground||destroyed||exiting||index<0||reconnect!=null||routePlan==null||playingChannel==null)return;
+        final boolean trySoftware=decoderEvidence&&mode==0&&!softwareRetry;
+        final RouteFailover plan=routePlan;String failedUrl=playingChannel.url;long delay;
+        boolean soft=softwareRetry;String action;
+        if(trySoftware){delay=250;soft=true;action="已收到媒体数据，尝试软解";}
+        else{
+            plan.append(playbackRoutes(playingChannel),SystemClock.elapsedRealtime());
+            RouteFailover.Step step=plan.failed(SystemClock.elapsedRealtime(),decoderEvidence);
+            if(step==null||step.changed)forgetFailedPlayback(failedUrl);
+            if(step==null){unavailable("同频道候选线路已重试完毕，请稍后重试或换台");return;}
+            delay=step.delay;if(step.changed)soft=false;
+            action=step.changed?"切换同频道备用线路 "+plan.number()+"/"+plan.size():"自动重连当前线路（"+plan.retries()+"/2）";
+        }
+        final int channel=index;final boolean nextSoft=soft;final String scanSource=source;
+        pendingPlay=false;disposePlayer();final int token=playGeneration;
+        setState(reason+"，"+action);
+        android.util.Log.i("SimpleLiveTV","playback recovery channel="+SourceInspector.key(playingChannel.name)+" route="+routeLabel(failedUrl)+" action="+action+" decoderEvidence="+decoderEvidence);
+        reconnect=new Runnable(){public void run(){reconnect=null;if(token==playGeneration&&foreground&&!destroyed&&!exiting&&channel==index&&source.equals(scanSource)&&routePlan==plan)playRequest(channel,nextSoft,true);}};
         handler.postDelayed(reconnect,delay);
     }
     private void loadInspectionHealth() {
@@ -557,6 +626,8 @@ public final class MainActivity extends Activity {
             if(partial!=null&&SourceInspector.fresh(partial.health,System.currentTimeMillis())&&(e==null||partial.health.testedAt>e.health.testedAt))e=partial;
             if(e==null||!SourceInspector.fresh(e.health,System.currentTimeMillis())){SourceInspector.Entry quick=quickSaved.get(SourceInspector.key(c.name));if(quick!=null&&inspectionEntryFresh(quick.health,System.currentTimeMillis()))e=quick;}
             if (e == null || SourceAliases.rejected(e.channel.url)||!inspectionEntryFresh(e.health,System.currentTimeMillis())) continue;
+            // Keep failed measurements for ranking, not as a replacement for a refreshed default URL.
+            if(!e.health.ok&&!e.health.reachable){channelHealth.put(e.channel.url,e.health);continue;}
             Playlist.Channel recovered = new Playlist.Channel(c.name, e.channel.url, c.group);
             original.set(i, recovered);
             channels.set(i, recovered);
@@ -587,7 +658,9 @@ public final class MainActivity extends Activity {
                     public void sampled(String id,SourceInspector.RouteRecord record){if(token!=inspectionGeneration||!inspectionForeground)return;try{writeRoute(routeDir,id,record);}catch(Exception e){android.util.Log.w("SimpleLiveTV","Could not persist route checkpoint",e);}}
                     public void updated(SourceInspector.Entry entry){showInspectionEntry(entry,token,listGeneration,scanSource,false);saveInspectionEntry(entry,recordKey,false,token);}
                     public void completed(SourceInspector.Entry entry){showInspectionEntry(entry,token,listGeneration,scanSource,true);saveInspectionEntry(entry,recordKey,true,token);}
-                    public void candidates(List<Playlist.Channel> rows,int refreshed){if(token!=inspectionGeneration||!inspectionForeground)return;try{writePlaylist(cacheFile,rows);if(refreshed>0)prefs.edit().putLong(feedKey,System.currentTimeMillis()).apply();}catch(Exception ignored){}}
+                    public void candidates(final List<Playlist.Channel> rows,int refreshed){if(token!=inspectionGeneration||!inspectionForeground)return;try{writePlaylist(cacheFile,rows);if(refreshed>0)prefs.edit().putLong(feedKey,System.currentTimeMillis()).apply();}catch(Exception ignored){}
+                        handler.post(new Runnable(){public void run(){if(!destroyed&&!exiting&&token==inspectionGeneration&&listGeneration==loadGeneration&&source.equals(scanSource))mergePlaybackCandidates(rows);}});
+                    }
                     public void quick(SourceInspector.Entry entry){showQuickInspectionEntry(entry,token,listGeneration,scanSource);saveQuickInspectionEntry(entry,recordKey,token);}
                     public void progress(int done,int total,int usable){}
                     public void stage(final String phase,final int done,final int total,final int usable){
@@ -736,7 +809,7 @@ public final class MainActivity extends Activity {
         handler.post(new Runnable() {
             public void run() {
                 if (isFinishing() || isDestroyed() || generation != loadGeneration) return;
-                cancelInspection();pendingPlay=false;disposePlayer(); channels.clear();channels.addAll(parsed);channelHealth.clear(); index = -1; source = address;
+                cancelInspection();cancelReconnect();pendingPlay=false;disposePlayer();routePlan=null; channels.clear();channels.addAll(parsed);channelHealth.clear(); index = -1; source = address;rebuildPlaybackCandidates();
                 prefs.edit().putString("source", address).remove("lastIndex").apply();
                 if (PUBLIC_LIST.equals(address)) prefs.edit().putInt("bundleRevision", BUNDLE_REVISION).apply();
                 try (FileOutputStream output = openFileOutput("playlist.m3u", MODE_PRIVATE)) { output.write(bytes); }
