@@ -23,7 +23,7 @@ public final class MainActivity extends Activity {
     private static final String PUBLIC_LIST = "https://iptv-org.github.io/iptv/countries/cn.m3u";
     private static final String DEMO = "https://storage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4";
     private static final int FILE_PICKER = 101;
-    private static final int BUNDLE_REVISION = 6;
+    private static final int BUNDLE_REVISION = 7;
     private final Handler handler = new Handler(Looper.getMainLooper());
     private final ExecutorService worker = Executors.newSingleThreadExecutor();
     private final ExecutorService playerWorker = Executors.newSingleThreadExecutor();
@@ -652,7 +652,7 @@ public final class MainActivity extends Activity {
                             index = -1; updateList(); play(0, false); showPanel(false); break;
                         case 7:
                             TvButtonStyle.show(new AlertDialog.Builder(MainActivity.this).setTitle("千秋电视 1.3.4")
-                                .setMessage("学习用途与免责声明：仅用于技术学习和交流，请仅访问有权使用的内容，遵守法律、源站条款及第三方许可；公开地址和检测通过不代表传播授权。不托管视频，不保证长期可用。\n\n面向 Android 5.0+ 的轻量播放器。\n\n解码内核：VideoLAN LibVLC 3.6.5（LGPL 2.1）。\n源码与许可证随 APK 一同提供。\nhttps://code.videolan.org/videolan/libvlcjni\n\n公开候选：iptv-org、YueChan及本版新增的六个公开项目，详情见GitHub仓库。频道可用性由源站及网络决定。请仅导入你有权访问的播放地址。\n\n软解可能受电视CPU性能限制，不能保证4K流畅。")
+                                .setMessage("学习用途与免责声明：仅用于技术学习和交流，请仅访问有权使用的内容，遵守法律、源站条款及第三方许可；公开地址和检测通过不代表传播授权。不托管视频，不保证长期可用。\n\n面向 Android 5.0+ 的轻量播放器。\n\n解码内核：VideoLAN LibVLC 3.6.5（LGPL 2.1）。\n源码与许可证随 APK 一同提供。\nhttps://code.videolan.org/videolan/libvlcjni\n\n公开候选：iptv-org及六个公开项目，详情见GitHub仓库。已剔除复核确认的停更和错误线路。频道可用性由源站及网络决定。请仅导入你有权访问的播放地址。\n\n软解可能受电视CPU性能限制，不能保证4K流畅。")
                                 .setPositiveButton("知道了", null)); break;
                         case 10: startActivity(new Intent(MainActivity.this,UpdateActivity.class));break;
                         case 8: startInspection(true);break;

@@ -10,7 +10,8 @@ public final class PipelineChecks {
  static final class Fixture implements Closeable {
   final ServerSocket socket;final ExecutorService pool=Executors.newCachedThreadPool();final CountDownLatch feedGate=new CountDownLatch(1),backupGate=new CountDownLatch(1),badGate=new CountDownLatch(1);
   final List<String> requests=Collections.synchronizedList(new ArrayList<String>());final AtomicInteger ranges=new AtomicInteger(),badRequests=new AtomicInteger();final String base;
-  Fixture()throws Exception{socket=new ServerSocket(0,64,InetAddress.getByName("127.0.0.1"));base="http://127.0.0.1:"+socket.getLocalPort();pool.execute(()->{while(!socket.isClosed())try{Socket client=socket.accept();pool.execute(()->serve(client));}catch(IOException e){break;}});}
+  Fixture()throws Exception{this("127.0.0.1");}
+  Fixture(String host)throws Exception{socket=new ServerSocket(0,64,InetAddress.getByName(host));base="http://"+host+":"+socket.getLocalPort();pool.execute(()->{while(!socket.isClosed())try{Socket client=socket.accept();pool.execute(()->serve(client));}catch(IOException e){break;}});}
   void serve(Socket client){try(Socket c=client){c.setSoTimeout(5000);BufferedReader in=new BufferedReader(new InputStreamReader(c.getInputStream(),"UTF-8"));String first=in.readLine();if(first==null)return;String path=first.split(" ")[1],range="",line;while((line=in.readLine())!=null&&!line.isEmpty())if(line.toLowerCase(Locale.US).startsWith("range:"))range=line.substring(6).trim();requests.add(path);
    if(path.startsWith("/feed"))feedGate.await(8,TimeUnit.SECONDS);
    if(path.startsWith("/backup"))backupGate.await(8,TimeUnit.SECONDS);

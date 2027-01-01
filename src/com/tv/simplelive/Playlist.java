@@ -85,6 +85,8 @@ public final class Playlist {
             if (!isHttp(line) && separator > 0 && isHttp(line.substring(separator + 1).trim())) {
                 name = line.substring(0, separator).trim(); url = line.substring(separator + 1).trim();
             } else if (!isHttp(url) && isHttp(base)) {
+                // Unsupported absolute schemes (rtp/rtsp/udp) are not relative HTTP paths.
+                if (url.matches("^[A-Za-z][A-Za-z0-9+.-]*:.*")) { name = ""; group = ""; continue; }
                 try { url = new URL(new URL(base), url).toString(); } catch (Exception ignored) { continue; }
             }
             if (isHttp(url) && seen.add(url)) {

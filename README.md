@@ -6,9 +6,21 @@
 >
 > 第三方列表、视频内容和网络条件随时变化，不保证频道身份、画面实时性、持续流畅、长期可用或全部设备兼容。本声明不免除依法应承担的责任。权利或安全问题请在本仓库 Issues 提供具体链接，以便核查处理。
 
-当前版本 **1.3.10（versionCode 23）**，安装名称 **千秋电视**，包名 `com.tv.simplelive`，支持 Android 5.0 / API 21 及以上，包含 arm64-v8a、armeabi-v7a。使用 LibVLC 3.6.5；不设账号、会员或应用付费解锁。第三方内容的授权及可用性仍由各来源决定。
+当前版本 **1.3.11（versionCode 24）**，安装名称 **千秋电视**，包名 `com.tv.simplelive`，支持 Android 5.0 / API 21 及以上，包含 arm64-v8a、armeabi-v7a。使用 LibVLC 3.6.5；不设账号、会员或应用付费解锁。第三方内容的授权及可用性仍由各来源决定。
 
-[下载 1.3.10 APK 与源码](https://github.com/suqianqiu/qianqiu-live/releases/tag/v1.3.10) · [安装指南](INSTALL.md) · [完整巡检与有效性规则](docs/SOURCE_RULES.md) · [本版验证记录](docs/VERIFICATION-1.3.10.md) · [第三方许可](THIRD_PARTY.txt)
+[下载 1.3.11 APK 与源码](https://github.com/suqianqiu/qianqiu-live/releases/tag/v1.3.11) · [安装指南](INSTALL.md) · [完整巡检与有效性规则](docs/SOURCE_RULES.md) · [本版验证记录](docs/VERIFICATION-1.3.11.md) · [第三方许可](THIRD_PARTY.txt)
+
+## 1.3.11 更新：清理错误源，快检并发提速
+
+- 复核485条内置地址，剔除45条停止更新、固定录像冒充直播、错台及明确失效线路；保留228个频道项、440条候选，不封禁整个电视台或域名。
+- 移除仅返回运营商组播的无效自动订阅；拒绝把不支持的rtp/rtsp/udp地址拼成假的HTTP候选。
+- 空闲快检由6路增至12路滚动并发，同一入口主机最多2路；播放期间保持2路。备用线路无需等待整批超时，结果逐条显示。
+- 补充无扩展名连续视频流识别，保留原有严格质量门槛及旧系统兼容要求。
+- 已审核坏源不能从订阅或旧缓存回流；默认列表修订号升级，覆盖安装后下次打开应用刷新默认列表，自定义列表不被覆盖。
+
+[腾讯云下载1.3.11](https://www.dajinsuan.com/tvapp/qianqiu-live/v1.3.11/QianqiuLive-1.3.11.apk) · [GitHub备用](https://github.com/suqianqiu/qianqiu-live/releases/tag/v1.3.11) · [源复核及边界](docs/LOCAL-SOURCE-AUDIT.md) · [验证记录](docs/VERIFICATION-1.3.11.md)
+
+440条候选不等于440条稳定线路：其中325条本机至少一次轻量可达，115条暂未通过，不能直接判定永久失效。电视上的真实检测提速幅度及长时间稳定性未在本轮测量。以下1.3.10记录是历史验证，不代表本版设备性能。
 
 ## 1.3.10 更新：先快检，再验证质量
 

@@ -16,7 +16,7 @@ final class SourceInspector {
     static final double MIN_HEADROOM=1.5;
     static final long QUICK_OK_MS=10L*60*1000,QUICK_FAIL_MS=5L*60*1000;
     static final long INTERVAL_MS=12L*60*60*1000;
-    static final String[] PUBLIC_FEEDS={"https://iptv-org.github.io/iptv/countries/cn.m3u","https://iptv-org.github.io/iptv/countries/hk.m3u","https://iptv-org.github.io/iptv/countries/mo.m3u","https://iptv-org.github.io/iptv/countries/tw.m3u","https://raw.githubusercontent.com/YueChan/Live/main/IPTV.m3u","https://raw.githubusercontent.com/vbskycn/iptv/master/tv/iptv4.m3u","https://raw.githubusercontent.com/zilong7728/Collect-IPTV/main/best_sorted.m3u","https://raw.githubusercontent.com/hujingguang/ChinaIPTV/main/cnTV_AutoUpdate.m3u8","https://raw.githubusercontent.com/CCSH/IPTV/main/live.m3u","https://raw.githubusercontent.com/Free-TV/IPTV/master/playlist.m3u8","https://raw.githubusercontent.com/cs3306/IPTV-Sources/main/data/output/iptv_collection.m3u"};
+    static final String[] PUBLIC_FEEDS={"https://iptv-org.github.io/iptv/countries/cn.m3u","https://iptv-org.github.io/iptv/countries/hk.m3u","https://iptv-org.github.io/iptv/countries/mo.m3u","https://iptv-org.github.io/iptv/countries/tw.m3u","https://raw.githubusercontent.com/vbskycn/iptv/master/tv/iptv4.m3u","https://raw.githubusercontent.com/zilong7728/Collect-IPTV/main/best_sorted.m3u","https://raw.githubusercontent.com/hujingguang/ChinaIPTV/main/cnTV_AutoUpdate.m3u8","https://raw.githubusercontent.com/CCSH/IPTV/main/live.m3u","https://raw.githubusercontent.com/Free-TV/IPTV/master/playlist.m3u8","https://raw.githubusercontent.com/cs3306/IPTV-Sources/main/data/output/iptv_collection.m3u"};
     interface Stop { boolean stopped(); }
     interface Decoder { SampleInfo analyze(byte[] media,boolean decode,Stop stop)throws Exception; }
     static final class SampleInfo {
@@ -107,6 +107,7 @@ final class SourceInspector {
         }return count;
     }
     private Playlist.Channel nextQuick(Group g){for(Playlist.Channel route:g.routes)if(!g.quickTried.contains(route.url))return route;return null;}
+    private static String routeHost(String address){try{String host=new URI(address).getHost();if(host!=null)return host.toLowerCase(Locale.US);}catch(Exception ignored){}return address;}
     private Playlist.Channel nextDeep(Group g){if(g.quickRoute!=null&&!g.deepTried.contains(g.quickRoute.url))return g.quickRoute;for(Playlist.Channel route:g.routes)if(!g.deepTried.contains(route.url))return route;return null;}
     private void reportQuick(Group g,Health h,Playlist.Channel route,Listener listener,Map<String,Entry> choices){
         g.quickReported=true;if(h.reachable)g.quickRoute=route;
@@ -122,7 +123,8 @@ final class SourceInspector {
         final Result result=new Result();result.groups=groups.size();
         final Map<String,Entry> choices=new ConcurrentHashMap<String,Entry>();
         ArrayList<Group> work=new ArrayList<Group>(groups.values());Collections.sort(work,new Comparator<Group>(){public int compare(Group a,Group b){return Boolean.compare(!priority.contains(key(a.original.name)),!priority.contains(key(b.original.name)));}});
-        ExecutorService fetchers=Executors.newFixedThreadPool(3),light=Executors.newFixedThreadPool(concurrency==1?2:6),heavy=Executors.newFixedThreadPool(concurrency);
+        final int quickParallel=concurrency==1?2:12;
+        ExecutorService fetchers=Executors.newFixedThreadPool(3),light=Executors.newFixedThreadPool(quickParallel),heavy=Executors.newFixedThreadPool(concurrency);
         CompletionService<FeedResult> fetched=new ExecutorCompletionService<FeedResult>(fetchers);
         CompletionService<Measurement> quickJobs=new ExecutorCompletionService<Measurement>(light),deepJobs=new ExecutorCompletionService<Measurement>(heavy);
         int feedsRemaining=feeds.length,quickDone=0,reachable=0,verified=0,qualified=0;
@@ -137,18 +139,28 @@ final class SourceInspector {
             }}
             if(listener!=null&&!stopped()){listener.candidates(candidates(groups),0);listener.stage("快检",quickDone,work.size(),reachable);}
             for(final String feed:feeds)fetched.submit(new Callable<FeedResult>(){public FeedResult call(){FeedResult f=new FeedResult();try{Reply r=getReply(feed,Playlist.MAX_BYTES,Math.min(deadline,System.nanoTime()+TimeUnit.SECONDS.toNanos(10)));f.rows=Playlist.parse(r.data,r.url);f.ok=true;}catch(Exception ignored){}return f;}});
-            // One route per channel per wave: a station with many bad URLs cannot monopolize a worker.
+            // Bounded rolling queue: initial channel coverage precedes retries; a slow host
+            // cannot occupy every worker or hold another station's backup behind a wave barrier.
+            ArrayDeque<Group> quickQueue=new ArrayDeque<Group>();Set<Group> queued=new HashSet<Group>(),inFlight=new HashSet<Group>();
+            Map<String,Integer> hostActive=new HashMap<String,Integer>();int quickPending=0;
             while(!stopped()){
-                feedsRemaining-=drainFeeds(fetched,groups,result,listener);int pending=0;
-                for(final Group g:work){if(g.cached||g.quickRoute!=null)continue;final Playlist.Channel route=nextQuick(g);if(route==null)continue;g.quickTried.add(route.url);pending++;
+                feedsRemaining-=drainFeeds(fetched,groups,result,listener);
+                for(Group g:work)if(!g.cached&&g.quickRoute==null&&!queued.contains(g)&&!inFlight.contains(g)&&nextQuick(g)!=null){quickQueue.addLast(g);queued.add(g);}
+                int turns=quickQueue.size();
+                while(quickPending<quickParallel&&turns-->0&&!quickQueue.isEmpty()){
+                    final Group g=quickQueue.removeFirst();queued.remove(g);final Playlist.Channel route=nextQuick(g);if(route==null||g.cached||g.quickRoute!=null)continue;
+                    String host=routeHost(route.url);int busy=hostActive.containsKey(host)?hostActive.get(host):0;
+                    if(busy>=2){quickQueue.addLast(g);queued.add(g);continue;}
+                    hostActive.put(host,busy+1);g.quickTried.add(route.url);inFlight.add(g);quickPending++;
                     quickJobs.submit(new Callable<Measurement>(){public Measurement call(){return new Measurement(g,route,quickProbe(route,key(g.original.name),listener));}});
                 }
-                if(pending==0)break;
-                while(pending>0&&!stopped()){Future<Measurement> future=quickJobs.poll(100,TimeUnit.MILLISECONDS);if(future==null)continue;pending--;Measurement m=future.get();if(m.health.quickAt==0&&m.health.testedAt==0)continue;
-                    if(m.health.reachable){boolean first=!m.group.quickReported;reportQuick(m.group,m.health,m.route,listener,choices);if(first)quickDone++;reachable++;}
-                    else if(nextQuick(m.group)==null&&!m.group.quickReported){reportQuick(m.group,m.health,m.route,listener,choices);quickDone++;}
-                    if(listener!=null&&!stopped())listener.stage("快检",quickDone,work.size(),reachable);
-                }
+                if(quickPending==0)break;
+                Future<Measurement> future=quickJobs.poll(100,TimeUnit.MILLISECONDS);if(future==null)continue;
+                quickPending--;Measurement m=future.get();inFlight.remove(m.group);String host=routeHost(m.route.url);hostActive.put(host,hostActive.get(host)-1);
+                if(m.health.quickAt==0&&m.health.testedAt==0)continue;
+                if(m.health.reachable){boolean first=!m.group.quickReported;reportQuick(m.group,m.health,m.route,listener,choices);if(first)quickDone++;reachable++;}
+                else if(nextQuick(m.group)==null&&!m.group.quickReported){reportQuick(m.group,m.health,m.route,listener,choices);quickDone++;}
+                if(listener!=null&&!stopped())listener.stage("快检",quickDone,work.size(),reachable);
             }
             // Empty/blocked groups still get an explicit checked result; never label quick reachability as quality.
             for(Group g:work)if(!g.quickReported&&!stopped()){Health h=new Health();h.quickAt=System.currentTimeMillis();h.state="快检未通过：无可检查线路";reportQuick(g,h,g.original,listener,choices);quickDone++;}
@@ -216,7 +228,13 @@ final class SourceInspector {
         try{
             requireRunning();long end=Math.min(deadline,System.nanoTime()+TimeUnit.SECONDS.toNanos(3));byte[] bytes;boolean encrypted=false;
             if(route.url.matches("(?i).*\\.(ts|flv)(?:[?].*)?$")||"direct".equals(r.kind)){r.kind="direct";bytes=prefix(route.url,end);}
-            else{List<Segment> all=segments(route.url,end);Segment segment=all.get(all.size()-1);encrypted=segment.key!=null;bytes=prefix(segment.url,end);}
+            else{
+                bytes=null;
+                // Some valid continuous streams have a /channel/name URL, not a .ts suffix.
+                // Sniff only opaque routes; normal HLS does not pay an extra prefix request.
+                if(!route.url.matches("(?i).*\\.(m3u8?|mpd)(?:[?].*)?$"))try{byte[] candidate=prefix(route.url,end);if(mediaPrefix(candidate,false)){r.kind="direct";bytes=candidate;}}catch(IOException ignored){requireRunning();}
+                if(bytes==null){List<Segment> all=segments(route.url,end);Segment segment=all.get(all.size()-1);encrypted=segment.key!=null;bytes=prefix(segment.url,end);}
+            }
             requireRunning();if(!mediaPrefix(bytes,encrypted))throw new IOException("响应没有视频特征");r.quickOk=true;r.quickReason="";
         }catch(Exception e){if(stopped())return new Health();r.quickOk=false;r.quickReason=e.getMessage()==null?e.getClass().getSimpleName():e.getMessage();}
         r.quickAt=System.currentTimeMillis();checkpoint(id,r,listener);return quickHealth(r);

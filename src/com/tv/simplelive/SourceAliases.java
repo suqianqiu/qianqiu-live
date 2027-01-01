@@ -51,6 +51,7 @@ final class SourceAliases {
     // This correction belongs to one reviewed URL, not every station labelled TVBS.
     static String routeName(String name,String url){return url.equals("https://7612-5516-affc-d88b.kylintv.tv/live/tvbshd_iphone.m3u8")?"TVBS新闻台":name;}
     static String rejectionReason(String url) {
+        String retired=SourceRetirements.reason(url);if(retired!=null)return retired;
         if (BLOCKED.contains(url)) return "已知无信号占位源，已屏蔽";
         try {
             URI uri = new URI(url).normalize();

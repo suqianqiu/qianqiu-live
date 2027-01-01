@@ -9,6 +9,6 @@ UiChecks用于隔离的Android TV模拟器，覆盖两种列表、焦点、部�
 从项目根目录运行引擎测试：
 
 ```powershell
-javac -encoding UTF-8 --release 8 -d build/inspection137-tests tests/live137/EngineProgressTest.java src/com/tv/simplelive/SourceInspector.java src/com/tv/simplelive/SourceAliases.java src/com/tv/simplelive/Playlist.java
+javac -encoding UTF-8 --release 8 -d build/inspection137-tests tests/live137/EngineProgressTest.java src/com/tv/simplelive/SourceInspector.java src/com/tv/simplelive/SourceAliases.java src/com/tv/simplelive/SourceRetirements.java src/com/tv/simplelive/Playlist.java
 java -cp build/inspection137-tests com.tv.simplelive.EngineProgressTest
 ```

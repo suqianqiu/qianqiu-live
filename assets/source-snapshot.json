@@ -3,8 +3,19 @@
   "original_channels": 193,
   "verified_channels": 97,
   "verified_routes": 118,
-  "catalog_channels": 253,
-  "bundled_candidates": 485,
+  "catalog_channels": 228,
+  "bundled_candidates": 440,
+  "verified_counts_scope": "verified_channels/verified_routes are historical 1.3.0 measurements, not current quality",
+  "local_audit": {
+    "release_state": "1.3.11",
+    "bundle_revision": 7,
+    "input_distinct_routes": 485,
+    "retired_distinct_routes": 45,
+    "removed_stations_without_remaining_candidates": 25,
+    "removed_multicast_only_feeds": 1,
+    "transport_only": true,
+    "retirement_details": "source-retirements.json"
+  },
   "added_channels": 60,
   "known_placeholder_urls": 5,
   "feed_urls": [

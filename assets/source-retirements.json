@@ -1,0 +1,380 @@
+{
+  "scope": "exact reviewed HTTP route; not an entire host or channel",
+  "routes": [
+    {
+      "url": "http://ali-m-l.cztv.com/channels/lantian/channel009/1080p.m3u8",
+      "name": "中国蓝新闻",
+      "reason": "多轮复测清单和末尾分片均停止更新，已剔除",
+      "kind": "stale_hls",
+      "manifest_sha256": "57a0cbe7172f6bb93ae107707b80fd3b4014908203d1686187d1d4d171493940",
+      "sample_sha256": "341f591c4e71352e3721ff14e311bbf34221c2ec231ef867b0e03ba6167cf5d7",
+      "fingerprint_gap_seconds": 53.17
+    },
+    {
+      "url": "https://ali-m-l.cztv.com/channels/lantian/channel012/1080p.m3u8",
+      "name": "之江纪录",
+      "reason": "多轮复测清单和末尾分片均停止更新，已剔除",
+      "kind": "stale_hls",
+      "manifest_sha256": "484252f511e69b40be2e009b42b783f7a874a1d7e89de7bd9d0c202816c1dd4c",
+      "sample_sha256": "d6bb35a7f9a100fcca8a9af581088785ed559fe24a932d7a23514638d81f2ede",
+      "fingerprint_gap_seconds": 53.17
+    },
+    {
+      "url": "http://l.cztvcloud.com/channels/lantian/SXlanxi1/720p.m3u8",
+      "name": "兰溪新闻综合",
+      "reason": "多轮复测清单和末尾分片均停止更新，已剔除",
+      "kind": "stale_hls",
+      "manifest_sha256": "60912a30c0e59926c4c5392c8cbe91ae3f0980826112c49ddc2016c7d8c6b80e",
+      "sample_sha256": "3f60a36ab34b629a6438bf7f96cb8e0d9345949869401b0bccba28044f93d351",
+      "fingerprint_gap_seconds": 53.17
+    },
+    {
+      "url": "http://l.cztvcloud.com/channels/lantian/SXkaihua1/720p.m3u8?zzhed",
+      "name": "开化新闻综合",
+      "reason": "多轮复测清单和末尾分片均停止更新，已剔除",
+      "kind": "stale_hls",
+      "manifest_sha256": "41fdb1ea7855508e3388e293dcc642ab9f9e8904ddfd76bf90ab85fd3a524d6a",
+      "sample_sha256": "cb6e3de7d93b2d97c53cd5c4cd0153a3452e97e8510758382d6328dfdc9e6072",
+      "fingerprint_gap_seconds": 53.17
+    },
+    {
+      "url": "http://l.cztvcloud.com/channels/lantian/SXxinchang2/720p.m3u8",
+      "name": "新昌生活",
+      "reason": "多轮复测清单和末尾分片均停止更新，已剔除",
+      "kind": "stale_hls",
+      "manifest_sha256": "71c7da72d8b1ee324a6c9ebb00ac8d4b5dc103960111cda5c4ecdb64ef0924d6",
+      "sample_sha256": "51477d5db9ba11bab83c4234a54a073a99280c1b7a2d95da65fdf63647cc3caf",
+      "fingerprint_gap_seconds": 53.42
+    },
+    {
+      "url": "http://file.ysxtv.cn/cms/videos/nmip-media/channellive/channel4/playlist.m3u8?zsicd",
+      "name": "沐川综合",
+      "reason": "多轮复测清单和末尾分片均停止更新，已剔除",
+      "kind": "stale_hls",
+      "manifest_sha256": "a07e21f4f282fb9140a830a4e0fc639fcd5fa46577a1cb49478ad8ae556e7cac",
+      "sample_sha256": "fe5ced2f247008a802220788ad4e5054e572b90c69b13e1dfa51d79b8156febb",
+      "fingerprint_gap_seconds": 53.17
+    },
+    {
+      "url": "http://ali-m-l.cztv.com/channels/lantian/channel006/720p.m3u8",
+      "name": "浙江休闲台",
+      "reason": "多轮复测清单和末尾分片均停止更新，已剔除",
+      "kind": "stale_hls",
+      "manifest_sha256": "d81681105b0a6f62bfc8cfbca8bcdecfb9fa165bd0026e15749dc18e35f92a0c",
+      "sample_sha256": "3aba3e2c9b6f3038b6328b99b6aaba7fd28ed1d42ef8f08bd4d917c7072cc27c",
+      "fingerprint_gap_seconds": 52.84
+    },
+    {
+      "url": "http://ali-m-l.cztv.com/channels/lantian/channel07/1080p.m3u8",
+      "name": "浙江公共新闻",
+      "reason": "多轮复测清单和末尾分片均停止更新，已剔除",
+      "kind": "stale_hls",
+      "manifest_sha256": "e68a67659fcdf1981994c0c0732ce981c555020fba08ae7f42b7ef0b7ed100f6",
+      "sample_sha256": "1e25e35175ed8c8a1cba8dd6c57dbc888a48a2e5a96b5ad24ecec6b94c9a2904",
+      "fingerprint_gap_seconds": 52.75
+    },
+    {
+      "url": "https://ali-m-l.cztv.com/channels/lantian/channel010/1080p.m3u8",
+      "name": "浙江国际",
+      "reason": "多轮复测清单和末尾分片均停止更新，已剔除",
+      "kind": "stale_hls",
+      "manifest_sha256": "f3111f16d77f57a6252c154542b67f0af1f97f947b2aa7ba6b694028cc7f31ff",
+      "sample_sha256": "8a12f887af818c5991cd81df3048c185b6abd9b04dda962b0a541de13b0d2d4a",
+      "fingerprint_gap_seconds": 52.73
+    },
+    {
+      "url": "https://ali-m-l.cztv.com/channels/lantian/channel10/1080p.m3u8",
+      "name": "浙江国际频道",
+      "reason": "多轮复测清单和末尾分片均停止更新，已剔除",
+      "kind": "stale_hls",
+      "manifest_sha256": "ad1b1ce6ebcc9974e0b85fb03ee7cd800aaae672e96d228a824a8d992809d7e1",
+      "sample_sha256": "383980952e7fbaa131cd26ad375b6816b5805701b2d61d07831c6fdf56fe45af",
+      "fingerprint_gap_seconds": 51.89
+    },
+    {
+      "url": "https://ali-m-l.cztv.com/channels/lantian/channel008/1080p.m3u8",
+      "name": "浙江少儿",
+      "reason": "多轮复测清单和末尾分片均停止更新，已剔除",
+      "kind": "stale_hls",
+      "manifest_sha256": "4b59ce152f26db6d69cd7162583ddc868c6d7fec0bc26cc800f07534debb4e60",
+      "sample_sha256": "2e5aa72e6b6af8847ca1fa832cbfb269bc212c4f10ef50468adf4b1b8f290235",
+      "fingerprint_gap_seconds": 52.44
+    },
+    {
+      "url": "http://ali-m-l.cztv.com/channels/lantian/channel004/1080p.m3u8",
+      "name": "浙江教科",
+      "reason": "多轮复测清单和末尾分片均停止更新，已剔除",
+      "kind": "stale_hls",
+      "manifest_sha256": "8072923c0cd8c42d3a5bdbf0c01f5d01d3d3c7a95db26aef4fb4d0420a2c92b3",
+      "sample_sha256": "c1aa4f23448830d37ed2754b7184acb20a592b883ce0b25555236829a897acdb",
+      "fingerprint_gap_seconds": 52.52
+    },
+    {
+      "url": "http://ali-m-l.cztv.com/channels/lantian/channel04/1080p.m3u8",
+      "name": "浙江教科影视",
+      "reason": "多轮复测清单和末尾分片均停止更新，已剔除",
+      "kind": "stale_hls",
+      "manifest_sha256": "17817f0669538cb4ccfc7196ef1cc22eb88d3dcd05ba59fbead52dcb9e075063",
+      "sample_sha256": "61dc4d5513f7e0644d0fce3ca7db0ce474a86ba32b3624c6ea43dab74de2fc7b",
+      "fingerprint_gap_seconds": 51.33
+    },
+    {
+      "url": "http://ali-m-l.cztv.com/channels/lantian/channel04/720p.m3u8",
+      "name": "浙江教育",
+      "reason": "多轮复测清单和末尾分片均停止更新，已剔除",
+      "kind": "stale_hls",
+      "manifest_sha256": "06ec29710afcb9b691999042f2c68b7a040779398b34bc4924ab0a4b6dd9b923",
+      "sample_sha256": "dddd19f7f14a171084e9bc0a522d1e74c1a14a7e0bcc44a3b869042c3850b228",
+      "fingerprint_gap_seconds": 52.42
+    },
+    {
+      "url": "http://ali-m-l.cztv.com/channels/lantian/channel12/720p.m3u8",
+      "name": "浙江数码时代",
+      "reason": "多轮复测清单和末尾分片均停止更新，已剔除",
+      "kind": "stale_hls",
+      "manifest_sha256": "a99c469f47fd77148492c87602462809a7c362c7dc8336dd5d64f8d692ec10ce",
+      "sample_sha256": "7afffa2a03d28b3d3dd98c9541cf30b0f9385c921664ffe363b9ef5edc823858",
+      "fingerprint_gap_seconds": 51.64
+    },
+    {
+      "url": "https://ali-m-l.cztv.com/channels/lantian/channel007/1080p.m3u8",
+      "name": "浙江新闻",
+      "reason": "多轮复测清单和末尾分片均停止更新，已剔除",
+      "kind": "stale_hls",
+      "manifest_sha256": "6b96f4baabb6649955704b4915751ded8e17ba53fbf1c0e70400a9318d7ec67b",
+      "sample_sha256": "adfc09b648977000e268dc8489a6ff8a15008427f2fdae2981ad007bf377948f",
+      "fingerprint_gap_seconds": 52.09
+    },
+    {
+      "url": "https://ali-m-l.cztv.com/channels/lantian/channel006/1080p.m3u8?",
+      "name": "浙江民生",
+      "reason": "多轮复测清单和末尾分片均停止更新，已剔除",
+      "kind": "stale_hls",
+      "manifest_sha256": "c1f4ea0cf4a99d4b4cc799bd88b49793a15b14a262fb823a908e23e2dda13cf0",
+      "sample_sha256": "5eb5e79cfe7f8560a34bc184038cb6fdae28ffd14c56cdd5d814aaf5a538254f",
+      "fingerprint_gap_seconds": 51.94
+    },
+    {
+      "url": "http://ali-m-l.cztv.com/channels/lantian/channel003/1080p.m3u8",
+      "name": "浙江经济",
+      "reason": "多轮复测清单和末尾分片均停止更新，已剔除",
+      "kind": "stale_hls",
+      "manifest_sha256": "89bb0c402c547e59d378cb45dac3f1e2c97c35736639a793c08961ed7b64675f",
+      "sample_sha256": "cc714e75ffd24441aae98349bd31be6a381a00973ab05b445deef92c48f02247",
+      "fingerprint_gap_seconds": 53.11
+    },
+    {
+      "url": "http://ali-m-l.cztv.com/channels/lantian/channel03/1080p.m3u8",
+      "name": "浙江经济生活",
+      "reason": "多轮复测清单和末尾分片均停止更新，已剔除",
+      "kind": "stale_hls",
+      "manifest_sha256": "9a9d5b9ee8cb235a4b33edf5f38ffea0283e66a6a1c7bb09db0537b400e6e50d",
+      "sample_sha256": "cf60e3cf7ae553b7417272a506f823775d49405c52353bb91a2b3e4df9e29a31",
+      "fingerprint_gap_seconds": 51.12
+    },
+    {
+      "url": "http://ali-m-l.cztv.com/channels/lantian/channel003/720p.m3u8",
+      "name": "浙江经视",
+      "reason": "多轮复测清单和末尾分片均停止更新，已剔除",
+      "kind": "stale_hls",
+      "manifest_sha256": "4cbca9140e86a8c0d816f6ecb00d5904ae2f8c44dd746faa026680e5db481bd0",
+      "sample_sha256": "54d2d653c149066835ab703ea2e21ae139e43354ee42d4d042119b60152c474f",
+      "fingerprint_gap_seconds": 52.61
+    },
+    {
+      "url": "http://l.cztvcloud.com/channels/lantian/SXsuichang1/720p.m3u8",
+      "name": "浙江遂昌",
+      "reason": "多轮复测清单和末尾分片均停止更新，已剔除",
+      "kind": "stale_hls",
+      "manifest_sha256": "3fa7ba552d430d2fe6e07bb6d86ce7869a9b7ab4068a26bc6a05d46120874770",
+      "sample_sha256": "4e803f75256a6630f025c8e0a1d1222c44d9922814381396eeaea42e52201081",
+      "fingerprint_gap_seconds": 53.53
+    },
+    {
+      "url": "https://ali-m-l.cztv.com/channels/lantian/channel002/1080p.m3u8",
+      "name": "浙江钱江",
+      "reason": "多轮复测清单和末尾分片均停止更新，已剔除",
+      "kind": "stale_hls",
+      "manifest_sha256": "e3d93eef88ece08006e4025e3c3260a4c95396608d6c167a141ac4cd0396d16b",
+      "sample_sha256": "03f0de35a60d24e450f48e8afab237ac8c940c6f40fbd627d1f1f9f21e50c331",
+      "fingerprint_gap_seconds": 51.78
+    },
+    {
+      "url": "http://file.ysxtv.cn/cms/videos/nmip-media/channellive/channel4/playlist.m3u8?zsicd#http://file.ysxtv.cn/cms/videos/nmip-media/channellive/channel4/playlist.m3u8",
+      "name": "营山电视台",
+      "reason": "多轮复测清单和末尾分片均停止更新，已剔除",
+      "kind": "stale_hls",
+      "manifest_sha256": "a07e21f4f282fb9140a830a4e0fc639fcd5fa46577a1cb49478ad8ae556e7cac",
+      "sample_sha256": "fe5ced2f247008a802220788ad4e5054e572b90c69b13e1dfa51d79b8156febb",
+      "fingerprint_gap_seconds": 53.16
+    },
+    {
+      "url": "http://php.jdshipin.com:8880/TVOD/iptv.php?id=asam",
+      "name": "澳視澳門",
+      "reason": "多轮复测清单和末尾分片均停止更新，已剔除",
+      "kind": "stale_hls",
+      "manifest_sha256": "e7e8a43c9a668accbc2bddc826740aed4881bcddb010b509f2155b66dd415a22",
+      "sample_sha256": "4b80c2d3a2003de5094c6a9fac8a52fe6e1fe54ffaebc3782e5bf9f0200e2c61",
+      "fingerprint_gap_seconds": 53.16
+    },
+    {
+      "url": "http://l.cztvcloud.com/channels/lantian/SXpinghu1/720p.m3u8?zzhed?",
+      "name": "平湖新闻",
+      "reason": "多轮复测清单和末尾分片均停止更新，已剔除",
+      "kind": "stale_hls",
+      "manifest_sha256": "cfab707c8bbb190abeaca9e293203fcc593fe07882e5944bc929f68ed7ff35e6",
+      "sample_sha256": "d21cc06019f9271ab9c5908a6dca976eb3036984968ff819f802c53620b4c478",
+      "fingerprint_gap_seconds": 54.39
+    },
+    {
+      "url": "http://php.jdshipin.com:8880/iptv.php",
+      "name": "湖南电影",
+      "reason": "多轮复测清单和末尾分片均停止更新，已剔除",
+      "kind": "stale_hls",
+      "manifest_sha256": "ddd7abafe258055e8628e3261f36ee1e830d8c8a41d13613b727a9f2b4630581",
+      "sample_sha256": "918eed0141819e499295136bbc872f20c7ca906d79471a913b34e545f9d1725c",
+      "fingerprint_gap_seconds": 53.11
+    },
+    {
+      "url": "https://txmov2.a.kwimgs.com/bs3/video-hls/5199687338554291078_hlsb.m3u8",
+      "name": "湖南卫视",
+      "kind": "fixed_recording",
+      "reason": "固定录像冒充直播，已剔除"
+    },
+    {
+      "url": "https://ali-m-l.cztv.com/channels/lantian/channel007/1080p.m3u8?",
+      "name": "浙江新闻",
+      "reason": "多轮复测清单和末尾分片均停止更新，已剔除",
+      "kind": "stale_hls",
+      "manifest_sha256": "6b96f4baabb6649955704b4915751ded8e17ba53fbf1c0e70400a9318d7ec67b",
+      "sample_sha256": "adfc09b648977000e268dc8489a6ff8a15008427f2fdae2981ad007bf377948f",
+      "fingerprint_gap_seconds": 51.06
+    },
+    {
+      "url": "https://ali-m-l.cztv.com/channels/lantian/channel008/1080p.m3u8?",
+      "name": "浙江少儿",
+      "reason": "多轮复测清单和末尾分片均停止更新，已剔除",
+      "kind": "stale_hls",
+      "manifest_sha256": "4b59ce152f26db6d69cd7162583ddc868c6d7fec0bc26cc800f07534debb4e60",
+      "sample_sha256": "2e5aa72e6b6af8847ca1fa832cbfb269bc212c4f10ef50468adf4b1b8f290235",
+      "fingerprint_gap_seconds": 52.17
+    },
+    {
+      "url": "http://ali-m-l.cztv.com/channels/lantian/channel012/1080p.m3u8",
+      "name": "之江纪录",
+      "reason": "多轮复测清单和末尾分片均停止更新，已剔除",
+      "kind": "stale_hls",
+      "manifest_sha256": "484252f511e69b40be2e009b42b783f7a874a1d7e89de7bd9d0c202816c1dd4c",
+      "sample_sha256": "d6bb35a7f9a100fcca8a9af581088785ed559fe24a932d7a23514638d81f2ede",
+      "fingerprint_gap_seconds": 50.84
+    },
+    {
+      "url": "http://ali-m-l.cztv.com/channels/lantian/channel010/1080p.m3u8",
+      "name": "浙江国际",
+      "reason": "多轮复测清单和末尾分片均停止更新，已剔除",
+      "kind": "stale_hls",
+      "manifest_sha256": "f3111f16d77f57a6252c154542b67f0af1f97f947b2aa7ba6b694028cc7f31ff",
+      "sample_sha256": "8a12f887af818c5991cd81df3048c185b6abd9b04dda962b0a541de13b0d2d4a",
+      "fingerprint_gap_seconds": 51.91
+    },
+    {
+      "url": "http://file.ysxtv.cn/cms/videos/nmip-media/channellive/channel4/playlist.m3u8?zsicd#rtmp://tv.mcrm.org.cn:1935/channellive/tv01",
+      "name": "汶川新闻综合",
+      "reason": "多轮复测清单和末尾分片均停止更新，已剔除",
+      "kind": "stale_hls",
+      "manifest_sha256": "a07e21f4f282fb9140a830a4e0fc639fcd5fa46577a1cb49478ad8ae556e7cac",
+      "sample_sha256": "fe5ced2f247008a802220788ad4e5054e572b90c69b13e1dfa51d79b8156febb",
+      "fingerprint_gap_seconds": 55.09
+    },
+    {
+      "url": "https://ali-m-l.cztv.com/channels/lantian/channel004/1080p.m3u8",
+      "name": "浙江教科",
+      "reason": "多轮复测清单和末尾分片均停止更新，已剔除",
+      "kind": "stale_hls",
+      "manifest_sha256": "8072923c0cd8c42d3a5bdbf0c01f5d01d3d3c7a95db26aef4fb4d0420a2c92b3",
+      "sample_sha256": "c1aa4f23448830d37ed2754b7184acb20a592b883ce0b25555236829a897acdb",
+      "fingerprint_gap_seconds": 51.03
+    },
+    {
+      "url": "https://ali-m-l.cztv.com/channels/lantian/channel006/1080p.m3u8",
+      "name": "浙江民生",
+      "reason": "多轮复测清单和末尾分片均停止更新，已剔除",
+      "kind": "stale_hls",
+      "manifest_sha256": "c1f4ea0cf4a99d4b4cc799bd88b49793a15b14a262fb823a908e23e2dda13cf0",
+      "sample_sha256": "5eb5e79cfe7f8560a34bc184038cb6fdae28ffd14c56cdd5d814aaf5a538254f",
+      "fingerprint_gap_seconds": 51.59
+    },
+    {
+      "url": "https://ali-m-l.cztv.com/channels/lantian/channel003/1080p.m3u8",
+      "name": "浙江经济",
+      "reason": "多轮复测清单和末尾分片均停止更新，已剔除",
+      "kind": "stale_hls",
+      "manifest_sha256": "89bb0c402c547e59d378cb45dac3f1e2c97c35736639a793c08961ed7b64675f",
+      "sample_sha256": "cc714e75ffd24441aae98349bd31be6a381a00973ab05b445deef92c48f02247",
+      "fingerprint_gap_seconds": 50.83
+    },
+    {
+      "url": "https://ali-m-l.cztv.com/channels/lantian/channel002/1080p.m3u8?",
+      "name": "浙江钱江都市",
+      "reason": "多轮复测清单和末尾分片均停止更新，已剔除",
+      "kind": "stale_hls",
+      "manifest_sha256": "e3d93eef88ece08006e4025e3c3260a4c95396608d6c167a141ac4cd0396d16b",
+      "sample_sha256": "03f0de35a60d24e450f48e8afab237ac8c940c6f40fbd627d1f1f9f21e50c331",
+      "fingerprint_gap_seconds": 51.09
+    },
+    {
+      "url": "https://h5cul1yar48um3t.wcetv.com/hls/gdsatellite.m3u8",
+      "name": "广东卫视",
+      "kind": "root_404",
+      "reason": "多轮复测播放入口不存在，已剔除"
+    },
+    {
+      "url": "https://video.bread-tv.com:8091/hls-live24/online/index.m3u8",
+      "name": "面包电视台",
+      "kind": "root_404",
+      "reason": "多轮复测播放入口不存在，已剔除"
+    },
+    {
+      "url": "http://38.64.72.148:80/hls/modn/list/4007/playlist.m3u8",
+      "name": "深圳卫视",
+      "kind": "root_404",
+      "reason": "多轮复测播放入口不存在，已剔除"
+    },
+    {
+      "url": "https://jwliveqxzb.hebyun.com.cn/hdxwzh/hdxwzh.m3u8",
+      "name": "邯郸新闻",
+      "kind": "root_404",
+      "reason": "多轮复测播放入口不存在，已剔除"
+    },
+    {
+      "url": "http://38.75.136.137:98/gslb/dsdqpub/gdxwa.m3u8?auth=testpub",
+      "name": "广东新闻",
+      "kind": "unconfigured",
+      "reason": "多轮返回频道未配置服务器，已剔除"
+    },
+    {
+      "url": "http://38.75.136.137:98/gslb/dsdqpub/cqxw.m3u8?auth=testpub",
+      "name": "重庆新闻",
+      "kind": "unconfigured",
+      "reason": "多轮返回频道未配置服务器，已剔除"
+    },
+    {
+      "url": "http://38.75.136.137:98/gslb/dsdqpub/gdzja.m3u8?auth=testpub",
+      "name": "广东珠江",
+      "kind": "unconfigured",
+      "reason": "多轮返回频道未配置服务器，已剔除"
+    },
+    {
+      "url": "https://txmov2.a.kwimgs.com/upic/2023/01/26/09/BMjAyMzAxMjYwOTE3NDVfNzM5MzQzNzIyXzk0NjI1OTUwNTA3XzBfMw==_b_B81ddda927d33445d544befd008e60109.mp4",
+      "name": "广东卫视",
+      "kind": "fixed_recording",
+      "reason": "固定录像冒充直播，已剔除"
+    },
+    {
+      "url": "http://207.56.13.146:81/cdnlive/cctv5.m3u8",
+      "name": "央视五套·体育",
+      "kind": "known_wrong_content",
+      "reason": "已确认播放非 CCTV5 的推销节目，已剔除"
+    }
+  ]
+}
