@@ -4,7 +4,7 @@
   "verified_channels": 97,
   "verified_routes": 118,
   "catalog_channels": 228,
-  "bundled_candidates": 488,
+  "bundled_candidates": 487,
   "verified_counts_scope": "verified_channels/verified_routes are historical 1.3.0 measurements, not current quality",
   "local_audit": {
     "release_state": "1.3.11",
@@ -26,13 +26,14 @@
     "https://raw.githubusercontent.com/Free-TV/IPTV/master/playlist.m3u8",
     "https://raw.githubusercontent.com/cs3306/IPTV-Sources/main/data/output/iptv_collection.m3u"
   ],
-  "current_release": "1.3.12",
-  "bundle_revision": 8,
+  "current_release": "1.3.13",
+  "bundle_revision": 9,
   "source_expansion": {
     "version": "1.3.12",
     "added_candidates": 48,
     "existing_stations_with_additions": 32,
     "details": "source-expansion.json",
     "qualification": "PC sampled decode and station identity; device quality remains independently measured"
-  }
+  },
+  "retired_current_routes": 46
 }

@@ -375,6 +375,13 @@
       "name": "央视五套·体育",
       "kind": "known_wrong_content",
       "reason": "已确认播放非 CCTV5 的推销节目，已剔除"
+    },
+    {
+      "url": "http://107.150.60.122/live/cctv5hd.m3u8",
+      "name": "央视五套·体育",
+      "kind": "known_wrong_content",
+      "reason": "现场确认播放非CCTV5推销节目，已剔除",
+      "evidence_sha256": "e5f3e61a933c43f387a5224558bc139c532814d393c1c0be0907aa5ed43560ef"
     }
   ]
 }

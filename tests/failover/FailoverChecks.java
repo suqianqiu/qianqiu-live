@@ -20,6 +20,11 @@ public final class FailoverChecks extends Instrumentation {
     @SuppressWarnings("unchecked") List<Playlist.Channel> channels()throws Exception{return(List<Playlist.Channel>)field("channels");}
     void open(){
         getTargetContext().getSharedPreferences("settings",0).edit().putBoolean("autoInspect",false).commit();
+        if(!getTargetContext().getSharedPreferences("settings",0).contains("source"))try{
+            List<Playlist.Channel> startup=Arrays.asList(c("启动首台","/working-start-a.ts"),c("启动末台","/working-start-b.ts"));
+            try(FileOutputStream out=getTargetContext().openFileOutput("playlist.m3u",0)){out.write(SourceInspector.playlist(startup));}
+            getTargetContext().getSharedPreferences("settings",0).edit().putString("source","fixture://startup").commit();
+        }catch(Exception e){throw new RuntimeException(e);}
         String day=new java.text.SimpleDateFormat("yyyy-MM-dd",Locale.US).format(new Date());getTargetContext().getSharedPreferences("appUpdate",0).edit().putInt("sourceRevision",2).putString("attemptDay",day).commit();
         activity=(MainActivity)startActivitySync(new Intent(getTargetContext(),MainActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK|Intent.FLAG_ACTIVITY_CLEAR_TASK));waitForIdleSync();
     }
@@ -38,6 +43,12 @@ public final class FailoverChecks extends Instrumentation {
         try(InputStream in=getContext().getAssets().open("fixture.ts");ByteArrayOutputStream out=new ByteArrayOutputStream()){byte[] buf=new byte[16384];int n;while((n=in.read(buf))!=-1)out.write(buf,0,n);fixture=out.toByteArray();}
         server=new ServerSocket(0,32,InetAddress.getByName("127.0.0.1"));base="http://127.0.0.1:"+server.getLocalPort();pool.execute(()->{while(!server.isClosed())try{Socket s=server.accept();pool.execute(()->serve(s));}catch(Exception e){break;}});
         getTargetContext().getSharedPreferences("settings",0).edit().clear().putBoolean("autoInspect",false).commit();open();
+        check(await(()->(Integer)field("index")==0&&active().endsWith("/working-start-a.ts")&&(Boolean)field("rememberedPlayback"),15000),"fresh startup automatically plays the first station");
+        check((Boolean)field("drawerOpen")&&((android.view.View)field("panel")).getWidth()<((android.view.View)field("root")).getWidth(),"startup uses a narrow drawer over the full-screen player");
+        play(1);check(await(()->getTargetContext().getSharedPreferences("settings",0).getString("lastWatchedChannelKey","").equals(SourceInspector.key("启动末台")),15000),"actual video success records the last watched station");
+        ui(()->activity.finish());Thread.sleep(500);open();
+        check(await(()->(Integer)field("index")==1&&active().endsWith("/working-start-b.ts")&&(Boolean)field("rememberedPlayback"),15000),"next startup automatically restores the last watched station");
+        check((Boolean)field("drawerOpen")&&((android.view.View)field("panel")).getWidth()<((android.view.View)field("root")).getWidth(),"restored playback also starts with the selection overlay visible");
         setup("fixture://failover-A",c("回归频道A","/bad-a.ts"),c("回归频道A","/working-a.ts"));play(0);
         check(await(()->((String)field("state")).contains("1/2"),5000),"initial connection failure schedules first same-source retry");
         check(!(Boolean)field("softwareRetry"),"network-only failure does not switch decoder");

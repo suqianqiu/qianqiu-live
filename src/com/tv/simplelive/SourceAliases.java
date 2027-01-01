@@ -55,6 +55,10 @@ final class SourceAliases {
         if (BLOCKED.contains(url)) return "已知无信号占位源，已屏蔽";
         try {
             URI uri = new URI(url).normalize();
+            if ("107.150.60.122".equals(uri.getHost()) && (uri.getPort() == -1 || uri.getPort() == 80)
+                    && "/live/cctv5hd.m3u8".equals(uri.getPath())) {
+                return "该线路播放非 CCTV5 的推销节目，已屏蔽";
+            }
             if ("207.56.13.146".equals(uri.getHost()) && uri.getPort() == 81
                     && "/cdnlive/cctv5.m3u8".equals(uri.getPath())) {
                 return "该线路播放非 CCTV5 的推销节目，已屏蔽";

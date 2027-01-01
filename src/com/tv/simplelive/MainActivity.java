@@ -23,7 +23,7 @@ public final class MainActivity extends Activity {
     private static final String PUBLIC_LIST = "https://iptv-org.github.io/iptv/countries/cn.m3u";
     private static final String DEMO = "https://storage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4";
     private static final int FILE_PICKER = 101;
-    private static final int BUNDLE_REVISION = 8;
+    private static final int BUNDLE_REVISION = 9;
     private final Handler handler = new Handler(Looper.getMainLooper());
     private final ExecutorService worker = Executors.newSingleThreadExecutor();
     private final ExecutorService playerWorker = Executors.newSingleThreadExecutor();
@@ -78,6 +78,7 @@ public final class MainActivity extends Activity {
     private android.content.SharedPreferences prefs;
     private int mode, index = -1, playGeneration, loadGeneration;
     private boolean foreground, softwareRetry, seenVideo;
+    private boolean waitingStartupLayout;
     private String source = "", currentDecode = "", state = "等待选台";
     private static final String[] MODES = {"自动：硬解优先，解码异常尝试软解", "仅硬解", "仅软解"};
     private final Runnable hideHint = new Runnable() {
@@ -101,7 +102,7 @@ public final class MainActivity extends Activity {
             VideoOutputPolicy.configure(options);
             vlc = new LibVLC(this, options);
         } catch (Throwable error) {
-            setState("解码库初始化失败：" + error.getClass().getSimpleName());
+            android.util.Log.e("SimpleLiveTV","Player initialization failed",error);setState("播放器启动失败，请重试");
             return;
         }
         // Updating our public list must not overwrite a user's custom network/local list.
@@ -116,12 +117,12 @@ public final class MainActivity extends Activity {
                 prefs.edit().putString("source", source).putInt("bundleRevision", BUNDLE_REVISION).remove("lastIndex").apply();
                 try (FileOutputStream output = openFileOutput("playlist.m3u", MODE_PRIVATE)) { output.write(bundled); }
                 catch (IOException cacheError) { android.util.Log.w("SimpleLiveTV", "Could not cache bundled list", cacheError); }
-                updateList(); setState("已载入电脑筛选后的公开列表，按确定选台；源站可能变化");
+                updateList(); setState("选台即可播放");
             } catch (Exception error) {
                 channels.add(new Playlist.Channel("演示片 · Big Buck Bunny（非直播）", DEMO, "测试"));
                 updateList(); setState("选择演示片测试，或在设置中导入公开直播列表");
             }
-        } else setState("已读取上次列表，按确定键选台");
+        } else setState("选台即可播放");
         rebuildPlaybackCandidates();
     }
     private int dp(float value) { return (int)(value * getResources().getDisplayMetrics().density + .5f); }
@@ -152,7 +153,7 @@ public final class MainActivity extends Activity {
         FrameLayout.LayoutParams hp = new FrameLayout.LayoutParams(-2, -2, Gravity.TOP | Gravity.RIGHT);
         hp.setMargins(dp(16), dp(18), dp(18), 0); root.addView(hint, hp);
         panel = new LinearLayout(this); panel.setOrientation(LinearLayout.VERTICAL);
-        panel.setPadding(dp(20), dp(18), dp(20), dp(12)); panel.setBackgroundColor(0xF513222D);
+        panel.setPadding(dp(20), dp(18), dp(20), dp(12)); panel.setBackgroundColor(0xDF13222D);
         int width = Math.min(dp(430), getResources().getDisplayMetrics().widthPixels * 2 / 3);
         root.addView(panel, new FrameLayout.LayoutParams(width, -1, Gravity.LEFT));
         LinearLayout top = new LinearLayout(this); top.setGravity(Gravity.CENTER_VERTICAL);
@@ -162,21 +163,19 @@ public final class MainActivity extends Activity {
         homeButton=new Button(this);homeButton.setId(View.generateViewId());homeButton.setText("回到桌面");homeButton.setTextSize(16);homeButton.setAllCaps(false);TvButtonStyle.apply(homeButton);
         homeButton.setOnClickListener(new View.OnClickListener(){public void onClick(View v){returnToDesktop();}});
         top.addView(homeButton,new LinearLayout.LayoutParams(dp(120),dp(48)));panel.addView(top,new LinearLayout.LayoutParams(-1,dp(48)));
-        TextView guide = label("确定展开 / 选台 · 左键收起分类\n返回开关侧栏 · 分类后为快检频道数", 14, 0xFFAFBFCD);
+        TextView guide = label("确定选台 · 左右收放分类 · 返回开关列表", 14, 0xFFAFBFCD);guide.setMaxLines(2);
         guide.setPadding(0, dp(8), 0, dp(12)); panel.addView(guide);
         LinearLayout buttons = new LinearLayout(this);
         addButton(buttons, "设置", new Runnable() { public void run() { showSettings(); } });
         addButton(buttons, "全屏", new Runnable() { public void run() { showPanel(false); } });
-        addButton(buttons, "巡检源", new Runnable() { public void run() { startInspection(true); } });
+        addButton(buttons, "检测", new Runnable() { public void run() { startInspection(true); } });
         panel.addView(buttons, new LinearLayout.LayoutParams(-1, dp(48)));
         list = new ListView(this); list.setDividerHeight(dp(1)); list.setChoiceMode(ListView.CHOICE_MODE_SINGLE);android.graphics.drawable.GradientDrawable focus=new android.graphics.drawable.GradientDrawable();focus.setColor(0xFF254857);focus.setStroke(dp(2),0xFF81E2CB);list.setSelector(focus);
         adapter = new ArrayAdapter<String>(this, android.R.layout.simple_list_item_1, names) {
             @Override public View getView(int position, View convert, android.view.ViewGroup parent) {
-                TextView row = (TextView)super.getView(position, convert, parent);
-                boolean category=drawerRows.get(position).header();
-                row.setTextColor(category?0xFF81E2CB:Color.WHITE); row.setTextSize(category?19:17); row.setMinHeight(dp(52));
-                row.setTypeface(null,category?Typeface.BOLD:Typeface.NORMAL);
-                row.setPadding(dp(category?12:28), dp(10), dp(10), dp(10)); return row;
+                ChannelRowView view=convert instanceof ChannelRowView?(ChannelRowView)convert:new ChannelRowView(MainActivity.this);
+                ChannelDrawer.Row row=drawerRows.get(position);
+                view.bind(row.header()?(row.group.name.equals(expandedCategory)?"▾  ":"▸  ")+row.group.name:channelTitle(row.channel),row.header()?row.group.progress(quickInspectionKeys):channelResult(row.channel),row.header());return view;
             }
         };
         list.setAdapter(adapter); list.setOnItemClickListener(new android.widget.AdapterView.OnItemClickListener() {
@@ -186,9 +185,9 @@ public final class MainActivity extends Activity {
             }
         });
         panel.addView(list, new LinearLayout.LayoutParams(-1, 0, 1));
-        status = label("正在准备播放器…", 14, 0xFFB9CBD9); status.setMaxLines(4);
+        status = label("准备中…", 14, 0xFFB9CBD9); status.setMaxLines(1);
         status.setEllipsize(android.text.TextUtils.TruncateAt.END); status.setPadding(0, dp(8), 0, 0); panel.addView(status);
-        inspectionStatus = label("尚未巡检", 13, 0xFF81E2CB); inspectionStatus.setMaxLines(3);
+        inspectionStatus = label("未检测", 13, 0xFF81E2CB); inspectionStatus.setMaxLines(1);inspectionStatus.setEllipsize(android.text.TextUtils.TruncateAt.END);
         inspectionStatus.setPadding(0, dp(6), 0, 0); panel.addView(inspectionStatus);
         list.setId(View.generateViewId());list.setNextFocusDownId(list.getId());
         homeButton.setNextFocusDownId(list.getId());list.setNextFocusUpId(homeButton.getId());
@@ -260,11 +259,10 @@ public final class MainActivity extends Activity {
         int position=drawerPosition(index);if(position>=0){list.setItemChecked(position,true);list.setSelection(position);}
     }
     private String channelLabel(int position){
-        Playlist.Channel c=channels.get(position);SourceInspector.Health h=channelHealth.get(c.url);
-        String badge=h==null?"":"  · "+(h.testedAt>0&&!SourceInspector.fresh(h,System.currentTimeMillis())?"到期待复测":h.state);
-        if(SourceAliases.rejected(c.url))badge="  · 已屏蔽";
-        return (position==index?"▶  ":"")+String.format(java.util.Locale.US,"%02d  %s%s",position+1,c.name,badge);
+        return channelTitle(position)+"  · "+channelResult(position);
     }
+    private String channelTitle(int position){return (position==index?"▶  ":"")+String.format(java.util.Locale.US,"%02d  %s",position+1,channels.get(position).name);}
+    private String channelResult(int position){Playlist.Channel c=channels.get(position);return SourceAliases.rejected(c.url)?"已屏蔽":InspectionText.result(channelHealth.get(c.url),System.currentTimeMillis(),inspector!=null);}
     private void returnToDesktop(){
         if(exiting)return;exiting=true;foreground=false;inspectionForeground=false;pendingPlay=false;loadGeneration++;
         handler.removeCallbacks(playbackWatch);handler.removeCallbacks(hideHint);cancelReconnect();cancelInspection();disposePlayer();
@@ -282,7 +280,7 @@ public final class MainActivity extends Activity {
         else { root.setFocusableInTouchMode(true); root.requestFocus(); }
         showHint();
     }
-    private void setState(String text) { state = text; status.setText(text + "\n" + MODES[mode]); showHint(); }
+    private void setState(String text) { state = text; status.setText(text + " · " + (mode==1?"硬解":mode==2?"软解":"自动解码")); showHint(); }
     private void showHint() {
         if (panel.getVisibility() == View.VISIBLE || playbackError.getVisibility() == View.VISIBLE) {
             handler.removeCallbacks(hideHint); hint.setVisibility(View.GONE); return;
@@ -368,36 +366,37 @@ public final class MainActivity extends Activity {
     private void rememberPlayback(){
         if(playingChannel==null||!source.equals(playingSource)||SourceAliases.rejected(playingChannel.url))return;
         try{String key=SourceInspector.key(playingChannel.name);org.json.JSONObject j=new org.json.JSONObject().put("url",playingChannel.url).put("soft",mode==2||softwareRetry).put("at",System.currentTimeMillis());
-            prefs.edit().putString(playbackMemoryKey(key),j.toString()).apply();rememberedPlayback=true;
+            prefs.edit().putString(playbackMemoryKey(key),j.toString()).putString("lastWatchedChannelKey",key).putString("lastWatchedSource",playingSource).apply();rememberedPlayback=true;
             android.util.Log.i("SimpleLiveTV","device route success channel="+key+" route="+routeLabel(playingChannel.url)+" soft="+(mode==2||softwareRetry));
         }catch(Exception ignored){}
     }
     private void playRequest(int position, boolean retrySoft, boolean automatic) {
         if (!foreground || vlc == null || channels.isEmpty()) return;
         cancelReconnect();if(!automatic)recovery.reset();
-        if(inspector!=null&&!inspectionManual){cancelInspection();inspectionStatus.setText("播放时暂停自动深测；下次进入续测，或手动巡检");}
+        if(inspector!=null&&!inspectionManual){cancelInspection();inspectionStatus.setText("检测已暂停");}
         index = (position + channels.size()) % channels.size();
         if(!automatic||routePlan==null){Playlist.Channel selected=channels.get(index);String key=SourceInspector.key(selected.name);List<String> routes=playbackRoutes(selected);routePlan=new RouteFailover(source+"\n"+key,routes,routeCooldowns,SystemClock.elapsedRealtime());
             // An explicit user retry can re-test the selected URL if every candidate is cooling.
             if(routePlan.current()==null&&!SourceAliases.rejected(selected.url)){routeCooldowns.remove(source+"\n"+key+"\n"+selected.url);routePlan=new RouteFailover(source+"\n"+key,Collections.singletonList(selected.url),routeCooldowns,SystemClock.elapsedRealtime());}
         }
-        if(routePlan.current()==null){unavailable("同频道没有可尝试的候选线路，请稍后重试");return;}
+        if(routePlan.current()==null){unavailable("暂无可用线路");return;}
         disposePlayer();
+        rememberedPlayback=false;stablePlayback=false;
         playbackError.setVisibility(View.GONE);
         Playlist.Channel selected=channels.get(index);playingChannel=new Playlist.Channel(selected.name,routePlan.current(),selected.group);playingSource=source;channels.set(index,playingChannel);
         prefs.edit().putInt("lastIndex", index).apply();
         softwareRetry = mode==0&&(retrySoft||preferredSoftware(playingChannel.url)); seenVideo = false;
         currentDecode = (mode == 2 || softwareRetry) ? "软解" : (mode == 1 ? "硬解" : "优先硬解");
         android.util.Log.i("SimpleLiveTV", "play mode=" + mode + " softwareRetry=" + softwareRetry + " generation=" + playGeneration+" channel="+SourceInspector.key(playingChannel.name)+" route="+routeLabel(playingChannel.url)+" candidate="+routePlan.number()+"/"+routePlan.size());
-        setState(softwareRetry ? "正在尝试软解" : "正在连接线路 "+routePlan.number()+"/"+routePlan.size());
+        setState(softwareRetry ? "切换软解…" : "连接中 "+routePlan.number()+"/"+routePlan.size());
         int playingRow=drawerPosition(index);if(playingRow>=0)list.setItemChecked(playingRow, true);
         pendingPlay = true;
         if (closingPlayers > 0) {
-            setState("正在切换频道；仍可按 ↑/↓ 继续选台");
+            setState("切台中…");
             final int waitingGeneration = playGeneration;
             handler.postDelayed(new Runnable() { public void run() {
                 if (waitingGeneration == playGeneration && foreground && pendingPlay && closingPlayers > 0)
-                    showUnavailable("上一频道停止较慢，正在等待；仍可继续选台");
+                    showUnavailable("切台较慢，请稍候");
             } }, 5000);
         }
         startPendingPlayback();
@@ -438,10 +437,10 @@ public final class MainActivity extends Activity {
                 public void onEvent(MediaPlayer.Event event) {
                     if (generation != playGeneration || player == null || !foreground) return;
                     switch (event.type) {
-                        case MediaPlayer.Event.Opening: setState("正在打开节目"); break;
+                        case MediaPlayer.Event.Opening: setState("连接中…"); break;
                         case MediaPlayer.Event.Buffering:
-                            if (event.getBuffering() < 100) setState("正在缓冲 " + (int)event.getBuffering() + "%"); break;
-                        case MediaPlayer.Event.Playing: setState("正在播放"); break;
+                            if (event.getBuffering() < 100) setState("缓冲 " + (int)event.getBuffering() + "%"); break;
+                        case MediaPlayer.Event.Playing: setState("播放中"); break;
                         case MediaPlayer.Event.TimeChanged: long now=SystemClock.elapsedRealtime();recovery.clock(event.getTimeChanged(),now);playbackEvidence.clock(event.getTimeChanged(),now);break;
                         case MediaPlayer.Event.Vout:
                             if (event.getVoutCount() > 0) {
@@ -453,7 +452,7 @@ public final class MainActivity extends Activity {
                         case MediaPlayer.Event.EndReached:
                             if (!seenVideo) failed(generation);
                             else if(!PlaybackRecovery.finite(playingChannel.url,"直接播放".equals(playingChannel.name),player.getLength()))scheduleReconnect("直播连接结束");
-                            else {handler.removeCallbacks(playbackWatch);setState("播放结束；按 ↑/↓ 换台，按返回回到列表");} break;
+                            else {handler.removeCallbacks(playbackWatch);setState("播放结束");} break;
                     }
                 }
             });
@@ -470,12 +469,12 @@ public final class MainActivity extends Activity {
                 }
             }, 20000);
         } catch (Throwable error) {
-            unavailable("播放组件错误：" + error.getClass().getSimpleName());
+            android.util.Log.e("SimpleLiveTV","Playback component failed",error);unavailable("播放器暂不可用");
         }
     }
     private void noVideo(int generation) {
         if (generation != playGeneration || player == null || !foreground || playbackEvidence.progressed()) return;
-        collectPlaybackStats();recoverPlayback("20秒未正常出画面",playbackMediaData);
+        collectPlaybackStats();recoverPlayback("加载超时",playbackMediaData);
     }
     private void unavailable(String reason) {
         cancelReconnect();
@@ -484,10 +483,11 @@ public final class MainActivity extends Activity {
         disposePlayer();
     }
     private void showUnavailable(String reason) {
+        String brief=reason==null?"暂不可用":reason.length()>20?InspectionText.reason(reason):reason;
         playbackError.setText((index >= 0 && index < channels.size() ? channels.get(index).name + "\n\n" : "")
-            + "该电视台无法播放\n" + reason + "\n\n请继续按 ↑ 或 ↓ 切换电视台\n按返回（Back）回到电视台列表");
+            + "暂时无法播放\n" + brief + "\n\n↑↓ 换台 · 返回列表");
         playbackError.setVisibility(View.VISIBLE);
-        setState("该电视台无法播放；按 ↑/↓ 换台，按返回回到列表");
+        setState("暂时无法播放");
         // Keep the current panel visibility and input focus; only the user changes navigation.
     }
     private void failed(final int generation) {
@@ -508,26 +508,26 @@ public final class MainActivity extends Activity {
         final boolean trySoftware=decoderEvidence&&mode==0&&!softwareRetry;
         final RouteFailover plan=routePlan;String failedUrl=playingChannel.url;long delay;
         boolean soft=softwareRetry;String action;
-        if(trySoftware){delay=250;soft=true;action="已收到媒体数据，尝试软解";}
+        if(trySoftware){delay=250;soft=true;action="尝试软解";}
         else{
             plan.append(playbackRoutes(playingChannel),SystemClock.elapsedRealtime());
             RouteFailover.Step step=plan.failed(SystemClock.elapsedRealtime(),decoderEvidence);
             if(step==null||step.changed)forgetFailedPlayback(failedUrl);
-            if(step==null){unavailable("同频道候选线路已重试完毕，请稍后重试或换台");return;}
+            if(step==null){unavailable("所有线路暂不可用");return;}
             delay=step.delay;if(step.changed)soft=false;
-            action=step.changed?"切换同频道备用线路 "+plan.number()+"/"+plan.size():"自动重连当前线路（"+plan.retries()+"/2）";
+            action=step.changed?"切换线路 "+plan.number()+"/"+plan.size():"重连 "+plan.retries()+"/2";
         }
         final int channel=index;final boolean nextSoft=soft;final String scanSource=source;
         pendingPlay=false;disposePlayer();final int token=playGeneration;
-        setState(reason+"，"+action);
+        setState(reason+" · "+action);
         android.util.Log.i("SimpleLiveTV","playback recovery channel="+SourceInspector.key(playingChannel.name)+" route="+routeLabel(failedUrl)+" action="+action+" decoderEvidence="+decoderEvidence);
         reconnect=new Runnable(){public void run(){reconnect=null;if(token==playGeneration&&foreground&&!destroyed&&!exiting&&channel==index&&source.equals(scanSource)&&routePlan==plan)playRequest(channel,nextSoft,true);}};
         handler.postDelayed(reconnect,delay);
     }
     private void loadInspectionHealth() {
-        if(prefs.getInt("inspectionSchema",0)!=SourceInspector.SCHEMA){inspectionStatus.setText("将按新标准深测；旧版小样本记录不作优选依据");return;}
+        if(prefs.getInt("inspectionSchema",0)!=SourceInspector.SCHEMA){inspectionStatus.setText("等待检测");return;}
         inspectionSummary=prefs.getString("inspectionSummary","尚未巡检");
-        inspectionStatus.setText(inspectionSummary);
+        inspectionStatus.setText("已加载检测记录");
         try {
             org.json.JSONObject saved=new org.json.JSONObject(prefs.getString("inspectionHealth","{}"));
             Iterator<String> keys=saved.keys();while(keys.hasNext()){
@@ -538,7 +538,7 @@ public final class MainActivity extends Activity {
     }
     private void cancelInspection() {
         inspectionGeneration++;
-        if(inspector!=null){inspector.cancel();inspector=null;inspectionStatus.setText("巡检已停止；原列表保留");}
+        if(inspector!=null){inspector.cancel();inspector=null;inspectionStatus.setText("检测已暂停");}
     }
     private String checkpointKey(){return "inspectionCheckpoints:v2:"+source;}
     private String candidateFile(){return "inspection-candidates-"+Integer.toHexString(source.hashCode())+".m3u";}
@@ -603,8 +603,8 @@ public final class MainActivity extends Activity {
     private void startInspection(boolean manual) {
         if(exiting||destroyed||!inspectionForeground||channels.isEmpty())return;
         if(inspector!=null){
-            if(manual)TvButtonStyle.show(new AlertDialog.Builder(this).setTitle("直播源巡检中").setMessage(inspectionStatus.getText()+"\n仅在应用前台检测，不打断当前播放。")
-                .setPositiveButton("继续巡检",null).setNegativeButton("停止巡检",new DialogInterface.OnClickListener(){public void onClick(DialogInterface d,int which){cancelInspection();}}));
+            if(manual)TvButtonStyle.show(new AlertDialog.Builder(this).setTitle("正在检测").setMessage(inspectionStatus.getText()+"\n结果会陆续更新")
+                .setPositiveButton("继续",null).setNegativeButton("暂停",new DialogInterface.OnClickListener(){public void onClick(DialogInterface d,int which){cancelInspection();}}));
             return;
         }
         final ArrayList<Playlist.Channel> original=new ArrayList<Playlist.Channel>(channels),cached=new ArrayList<Playlist.Channel>();
@@ -640,15 +640,15 @@ public final class MainActivity extends Activity {
         for(Playlist.Channel c:cached){if(!knownChannels.contains(SourceInspector.key(c.name)))continue;SourceInspector.Entry e=saved.get(SourceInspector.key(c.name));if(e==null||!SourceInspector.fresh(e.health,now))due=true;}
         final String feedKey="inspectionFeedAt:"+source,recordKey=checkpointKey(),cacheFile=candidateFile();
         boolean refresh=Playlist.isHttp(source)&&!SourceInspector.fresh(prefs.getLong(feedKey,0),now);
-        if(!due&&!refresh){inspectionStatus.setText("12小时内已有检测记录，已跳过；下次进入时检查到期项目");return;}
+        if(!due&&!refresh){inspectionStatus.setText("检测记录有效");return;}
         final String[] feeds=!refresh?new String[0]:PUBLIC_LIST.equals(source)?SourceInspector.PUBLIC_FEEDS:Playlist.isHttp(source)?new String[]{source}:new String[0];
         final HashSet<String> priority=new HashSet<String>();
         for(Playlist.Channel c:original){SourceInspector.Health h=channelHealth.get(c.url);if(h==null||!h.tested)priority.add(SourceInspector.key(c.name));}
         final SourceInspector running=new SourceInspector(priority,saved,Collections.<String,SourceInspector.RouteRecord>emptyMap(),new MediaSampleDecoder(this),player==null?3:1);inspector=running;inspectionManual=manual;
         final String routeDir=routeDirectory();
         final long budget=TimeUnit.HOURS.toMillis(4);
-        inspectionStatus.setText("先快检已有线路，再逐步验证质量；列表刷新不阻塞检测");
-        if(manual)Toast.makeText(this,"已开始前台巡检，可继续选台",Toast.LENGTH_SHORT).show();
+        inspectionStatus.setText("正在检测…");
+        if(manual)Toast.makeText(this,"开始检测",Toast.LENGTH_SHORT).show();
         final java.util.concurrent.atomic.AtomicLong lastProgress=new java.util.concurrent.atomic.AtomicLong();
         final long scanStarted=SystemClock.elapsedRealtime();
         Thread thread=new Thread(new Runnable(){public void run(){
@@ -667,9 +667,9 @@ public final class MainActivity extends Activity {
                         long now=SystemClock.elapsedRealtime(),previous=lastProgress.get();if(done!=total&&now-previous<500)return;lastProgress.set(now);
                         android.util.Log.i("SimpleLiveTV","inspection stage="+phase+" done="+done+"/"+total+" usable="+usable+" elapsedMs="+(now-scanStarted));
                         handler.post(new Runnable(){public void run(){if(token!=inspectionGeneration||destroyed||exiting||listGeneration!=loadGeneration||!source.equals(scanSource))return;
-                            if(phase.equals("快检"))inspectionStatus.setText("快检 "+done+"/"+total+" · 可达 "+usable+" 台\n可达不等于流畅，质量标记将在验证后补充");
-                            else if(phase.equals("刷新候选列表"))inspectionStatus.setText("已有结果可继续观看 · 正在刷新候选列表");
-                            else inspectionStatus.setText("快检已完成 · "+phase+" "+done+"/"+total+" · 合格 "+usable+" 台");
+                            if(phase.equals("快检"))inspectionStatus.setText("连接检测 "+done+"/"+total+" · 可连接 "+usable);
+                            else if(phase.equals("刷新候选列表"))inspectionStatus.setText("更新播放源…");
+                            else inspectionStatus.setText((phase.equals("备用比选")?"备用检测 ":"播放检测 ")+done+"/"+total+" · 优选 "+usable);
                         }});
                     }
                 });
@@ -677,7 +677,7 @@ public final class MainActivity extends Activity {
                     if(destroyed||token!=inspectionGeneration||listGeneration!=loadGeneration||!source.equals(scanSource))return;
                     inspector=null;applyInspection(result);
                 }});
-            }catch(Exception error){handler.post(new Runnable(){public void run(){if(token==inspectionGeneration&&!destroyed){inspector=null;inspectionStatus.setText("巡检未完成；原列表保留，可手动重试");}}});}
+            }catch(Exception error){handler.post(new Runnable(){public void run(){if(token==inspectionGeneration&&!destroyed){inspector=null;inspectionStatus.setText("检测未完成，可重试");}}});}
         }},"live-source-inspection");thread.setDaemon(true);thread.start();
     }
     private void writePlaylist(String filename,List<Playlist.Channel> rows)throws Exception {
@@ -697,17 +697,16 @@ public final class MainActivity extends Activity {
             channels.clear();channels.addAll(revised);for(int i=0;i<channels.size();i++){String k=SourceInspector.key(channels.get(i).name);if(k.equals(playingKey))index=i;}updateList();
             int playing=drawerPosition(index);if(playing>=0)list.setItemChecked(playing,true);
         }
-        String time=android.text.format.DateFormat.format("MM-dd HH:mm",new java.util.Date()).toString();
-        inspectionSummary=time+" 巡检：合格源 "+result.usable+" / 已验证 "+result.checked+" 台"+(result.partial?"，其余待续测":"")+"\n两轮8样本、最差余量≥1.5倍、解码≥30帧；不是长期流畅保证";
+        inspectionSummary=(result.partial?"检测未完成":"检测完成")+" · 优选 "+result.usable+"/"+result.entries.size();
         try{writePlaylist("playlist.m3u",channels);writePlaylist(candidateFile(),result.candidates);}
-        catch(Exception e){inspectionSummary+="\n本次结果未能保存，下次启动将重新巡检";}
+        catch(Exception e){inspectionSummary+=" · 保存失败";}
         prefs.edit().putInt("inspectionSchema",SourceInspector.SCHEMA).putString("inspectionSummary",inspectionSummary).putString("inspectionHealth",health.toString()).apply();
         inspectionStatus.setText(inspectionSummary);
         // Do not restart player, alter index, open the panel, or steal focus here.
     }
     private void showSettings() {
         TvButtonStyle.show(new AlertDialog.Builder(this).setTitle("播放器设置")
-            .setItems(new String[]{"导入网络 M3U / TXT 列表", "导入本地播放列表", "直接播放 HTTP/HTTPS 视频地址", "解码方式：" + MODES[mode], "恢复随包频道列表", "重新加载当前列表", "播放演示片", "关于与许可证", "立即巡检并更新直播源", "进入时检查12小时到期项："+(prefs.getBoolean("autoInspect",true)?"开启":"关闭"), "版本更新"}, new DialogInterface.OnClickListener() {
+            .setItems(new String[]{"导入网络 M3U / TXT 列表", "导入本地播放列表", "直接播放 HTTP/HTTPS 视频地址", "解码方式：" + MODES[mode], "恢复随包频道列表", "重新加载当前列表", "播放演示片", "关于与许可证", "检测播放源", "自动检测（12小时）："+(prefs.getBoolean("autoInspect",true)?"开启":"关闭"), "版本更新"}, new DialogInterface.OnClickListener() {
                 public void onClick(DialogInterface d, int which) {
                     switch (which) {
                         case 0: inputUrl(false); break;
@@ -781,7 +780,7 @@ public final class MainActivity extends Activity {
     private void loadBundled() {
         cancelInspection();
         final int generation = ++loadGeneration;
-        setState("正在读取电脑筛选后的频道列表…");
+        setState("加载列表…");
         worker.execute(new Runnable() {
             public void run() {
                 try (InputStream input = getAssets().open("public-cn.m3u")) {
@@ -814,13 +813,13 @@ public final class MainActivity extends Activity {
                 if (PUBLIC_LIST.equals(address)) prefs.edit().putInt("bundleRevision", BUNDLE_REVISION).apply();
                 try (FileOutputStream output = openFileOutput("playlist.m3u", MODE_PRIVATE)) { output.write(bytes); }
                 catch (IOException e) { android.util.Log.w("SimpleLiveTV", "Could not cache playlist", e); }
-                updateList(); setState("已导入 " + channels.size() + " 个频道，按确定选台"); showPanel(true); list.setSelection(0);
+                updateList(); setState("已载入 " + channels.size() + " 个频道"); showPanel(true); list.setSelection(0);
             }
         });
     }
     private void loadError(final Exception error, final int generation) {
         handler.post(new Runnable() { public void run() {
-            if (!isDestroyed() && generation == loadGeneration) setState("导入失败：" + error.getMessage() + "；原列表保留");
+            if (!isDestroyed() && generation == loadGeneration) setState("列表加载失败，请重试");
         }});
     }
     private void loadCache() {
@@ -834,7 +833,25 @@ public final class MainActivity extends Activity {
         if (index < 0 && !channels.isEmpty()) list.setSelection(0);
 
     }
-    @Override protected void onResume(){super.onResume();if(exiting)return;if(updatePrompt==null)updatePrompt=new UpdatePrompt(this);updatePrompt.resume();inspectionForeground=true;if(prefs.getBoolean("autoInspect",true))startInspection(false);}
+    private void resumeLastChannel(){
+        if(!foreground||!inspectionForeground||destroyed||exiting||player!=null||pendingPlay||reconnect!=null||channels.isEmpty())return;
+        if(root.getWidth()==0||root.getHeight()==0){
+            if(!waitingStartupLayout){
+                waitingStartupLayout=true;
+                FrameLayout.LayoutParams layout=(FrameLayout.LayoutParams)panel.getLayoutParams();layout.width=Math.min(dp(430),getResources().getDisplayMetrics().widthPixels*2/3);panel.setLayoutParams(layout);
+                root.getViewTreeObserver().addOnGlobalLayoutListener(new ViewTreeObserver.OnGlobalLayoutListener(){public void onGlobalLayout(){
+                    if(root.getWidth()==0||root.getHeight()==0)return;
+                    root.getViewTreeObserver().removeOnGlobalLayoutListener(this);waitingStartupLayout=false;
+                    if(inspectionForeground){resumeLastChannel();if(prefs.getBoolean("autoInspect",true))startInspection(false);}
+                }});
+            }
+            return;
+        }
+        String watched=prefs.getString("lastWatchedSource","").equals(source)?prefs.getString("lastWatchedChannelKey",""):"";
+        int first=StartupChannel.choose(channels,watched,prefs.getInt("lastIndex",0));
+        if(first>=0){play(first,false);showPanel(true);selectPlayingChannel();}
+    }
+    @Override protected void onResume(){super.onResume();if(exiting)return;inspectionForeground=true;resumeLastChannel();if(updatePrompt==null)updatePrompt=new UpdatePrompt(this);updatePrompt.resume();if(!waitingStartupLayout&&prefs.getBoolean("autoInspect",true))startInspection(false);}
     @Override protected void onPause(){if(updatePrompt!=null)updatePrompt.pause();inspectionForeground=false;cancelInspection();super.onPause();}
     @Override protected void onStop() { foreground = false; pendingPlay = false;handler.removeCallbacks(playbackWatch);cancelReconnect();cancelInspection(); disposePlayer(); super.onStop(); }
     @Override protected void onDestroy() {

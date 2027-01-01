@@ -49,6 +49,7 @@ final class SourceRetirements {
         REASONS.put(key("http://38.75.136.137:98/gslb/dsdqpub/gdzja.m3u8?auth=testpub"),"多轮返回频道未配置服务器，已剔除");
         REASONS.put(key("https://txmov2.a.kwimgs.com/upic/2023/01/26/09/BMjAyMzAxMjYwOTE3NDVfNzM5MzQzNzIyXzk0NjI1OTUwNTA3XzBfMw==_b_B81ddda927d33445d544befd008e60109.mp4"),"固定录像冒充直播，已剔除");
         REASONS.put(key("http://207.56.13.146:81/cdnlive/cctv5.m3u8"),"已确认播放非 CCTV5 的推销节目，已剔除");
+        REASONS.put(key("http://107.150.60.122/live/cctv5hd.m3u8"),"现场确认播放非CCTV5推销节目，已剔除");
     }
     private static String key(String url){int hash=url.indexOf("#");String value=hash<0?url:url.substring(0,hash);return value.endsWith("?")?value.substring(0,value.length()-1):value;}
     static String reason(String url){return REASONS.get(key(url));}

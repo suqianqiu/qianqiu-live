@@ -7,7 +7,7 @@ public final class BundledSourcesTest {
         Path assets=Paths.get(args[0]);
         List<Playlist.Channel> catalog=Playlist.parse(Files.readAllBytes(assets.resolve("public-cn.m3u")),"https://example.org/list");
         List<Playlist.Channel> routes=Playlist.parse(Files.readAllBytes(assets.resolve("public-candidates-v3.m3u")),"https://example.org/list");
-        check(catalog.size()==228&&routes.size()==488,"228 retained stations and 488 distinct reviewed candidates parse");
+        check(catalog.size()==228&&routes.size()==487,"228 retained stations and 487 distinct reviewed candidates parse");
         String wrong = "http://207.56.13.146:81/cdnlive/cctv5.m3u8";
         check(SourceAliases.rejected(wrong + "?cache=changed"), "CCTV5 block survives query changes");
         check(!SourceAliases.rejected("http://207.56.13.146:81/cdnlive/cctv5plus.m3u8"), "block is limited to the reviewed path");
@@ -21,7 +21,9 @@ public final class BundledSourcesTest {
         String reviewed=new String(Files.readAllBytes(assets.resolve("source-retirements.json")),java.nio.charset.StandardCharsets.UTF_8);
         java.util.regex.Matcher retired=java.util.regex.Pattern.compile("\"url\"\\s*:\\s*\"([^\"]+)\"").matcher(reviewed);int retiredCount=0;
         while(retired.find()){check(SourceAliases.rejected(retired.group(1)),"reviewed retirement cannot return through saved or remote candidates");retiredCount++;}
-        check(retiredCount==45,"all 45 reviewed routes are covered by the shared rejection policy");
+        check(retiredCount==46,"all 46 reviewed routes are covered by the shared rejection policy");
+        check(SourceAliases.rejected("http://107.150.60.122/live/cctv5hd.m3u8?cache=changed"),"newly observed CCTV5 wrong-content route remains blocked across query changes");
+        check(!SourceAliases.rejected("http://107.150.60.122/live/cctv7hd.m3u8"),"reviewed rejection does not remove other stations on the same host");
         check(!SourceAliases.rejected("http://ali-m-l.cztv.com/channels/new/live.m3u8"),"retirement does not ban an entire broadcaster hostname");
         Set<String> candidateUrls=new HashSet<String>();for(Playlist.Channel c:routes)candidateUrls.add(c.url);
         String expanded=new String(Files.readAllBytes(assets.resolve("source-expansion.json")),java.nio.charset.StandardCharsets.UTF_8);
